@@ -1,234 +1,958 @@
+import json
+import time
+from datetime import datetime
+from pathlib import Path
+
+from catalog import (
+    execute_catalog_query,
+)
+
+from catalog_router import (
+    route_catalog_question,
+)
+
+from catalog_answer import (
+    format_catalog_result,
+    requested_value_is_missing,
+)
+
 from chatbot import (
+    REFUSAL_TEXT,
+    evidence_explicitly_supports_answer,
     generate_answer,
     get_page_display,
     retrieve_evidence,
 )
 
 
-# --------------------------------------------------
+# ==================================================
 # Configuration
-# --------------------------------------------------
+# ==================================================
 
-REFUSAL_RESPONSE = (
-    "I could not find enough information to answer that "
-    "question in the available PennCNB resources."
+REPORT_DIR = Path(
+    "evaluation_reports"
+)
+
+REPORT_DIR.mkdir(
+    exist_ok=True
+)
+
+RUN_TIMESTAMP = datetime.now()
+
+RUN_ID = RUN_TIMESTAMP.strftime(
+    "%Y%m%d_%H%M%S"
+)
+
+REPORT_FILE = (
+    REPORT_DIR
+    / f"evaluation_{RUN_ID}.txt"
 )
 
 
-# --------------------------------------------------
-# Evaluation test cases
-# --------------------------------------------------
+# ==================================================
+# Test helper
+# ==================================================
+
+def case(
+    test_id,
+    category,
+    question,
+    expected_route,
+    required=None,
+    forbidden=None,
+    expected_sources=None,
+    evidence=None,
+    expected_refusal=False,
+):
+    return {
+        "id": test_id,
+        "category": category,
+        "question": question,
+        "expected_route": expected_route,
+        "required": required or [],
+        "forbidden": forbidden or [],
+        "expected_sources": (
+            expected_sources or []
+        ),
+        "evidence": evidence or [],
+        "expected_refusal": (
+            expected_refusal
+        ),
+    }
+
+
+# ==================================================
+# Evaluation cases
+# ==================================================
 
 TEST_CASES = [
 
     # --------------------------------------------------
-    # Procedure question
+    # STRUCTURED
     # --------------------------------------------------
-    {
-        "name": "Skip test procedure",
 
-        "question": "How do I skip a CNB test?",
-
-        "expected_source": "Administrator_Manual.pdf",
-
-        "expected_pages": [26],
-
-        "required_evidence": [
-            ["command key"],
-            ["control key"],
-            ["period key"],
+    case(
+        "S01",
+        "Structured / Count",
+        "How many tests does CNB have?",
+        "structured",
+        required=[
+            ["28"],
+            ["tests"],
         ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
 
-        "required_answer": [
+    case(
+        "S02",
+        "Structured / List",
+        "Can you list all the tests?",
+        "structured",
+        required=[
+            [
+                "Abstraction Inhibition "
+                "and Memory Test"
+            ],
+            ["Penn N-Back Test"],
+            ["Stroop Test"],
+            ["Penn List Learning Test"],
+            ["Motor Praxis Test"],
+            ["Penn Trailmaking Test A"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S03",
+        "Structured / Distinct",
+        "What are the test domains?",
+        "structured",
+        required=[
+            ["Executive Function"],
+            ["Episodic Memory"],
+            ["Complex Cognition"],
+            ["Social Cognition"],
+            ["Reward Processing"],
+            ["Sensorimotor Speed"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S04",
+        "Structured / Distinct",
+        "How many unique domains are there?",
+        "structured",
+        required=[
+            ["6"],
+            ["Executive Function"],
+            ["Sensorimotor Speed"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S05",
+        "Structured / Count",
+        (
+            "How many Social Cognition "
+            "tests are there?"
+        ),
+        "structured",
+        required=[
+            ["3"],
+            ["Social Cognition"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S06",
+        "Structured / Filter",
+        (
+            "Which tests are in the "
+            "Executive Function domain?"
+        ),
+        "structured",
+        required=[
+            [
+                "Abstraction Inhibition "
+                "and Memory Test"
+            ],
+            ["Penn N-Back Test"],
+            ["Stroop Test"],
+            ["Go/No-Go Test"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S07",
+        "Structured / Subdomain",
+        (
+            "Which tests are associated "
+            "with Working Memory?"
+        ),
+        "structured",
+        required=[
+            [
+                "Abstraction Inhibition "
+                "and Memory Test"
+            ],
+            ["Penn N-Back Test"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S08",
+        "Structured / Comparison",
+        (
+            "How many tests are more than "
+            "5 minutes? Name all those tests."
+        ),
+        "structured",
+        required=[
+            ["3"],
+            [
+                "Abstraction Inhibition "
+                "and Memory Test"
+            ],
+            ["Penn N-Back Test"],
+            ["Effort Discounting Test"],
+            ["10 minutes"],
+            ["6 minutes"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S09",
+        "Structured / Paraphrase",
+        (
+            "Are there tests longer then "
+            "5 minutes?"
+        ),
+        "structured",
+        required=[
+            ["3"],
+            [
+                "greater than 5 minutes",
+                "more than 5 minutes",
+                "longer than 5 minutes",
+            ],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S10",
+        "Structured / Comparison",
+        (
+            "Which tests take less than "
+            "3 minutes?"
+        ),
+        "structured",
+        required=[
+            ["Digit Symbol Recall Test"],
+            ["Motor Praxis Test"],
+            ["Finger Tapping Test"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S11",
+        "Structured / Comparison",
+        (
+            "Which tests take at least "
+            "5 minutes?"
+        ),
+        "structured",
+        required=[
+            [
+                "Abstraction Inhibition "
+                "and Memory Test"
+            ],
+            ["Penn N-Back Test"],
+            ["Effort Discounting Test"],
+            [
+                "Penn Continuous "
+                "Performance Test"
+            ],
+            ["Go/No-Go Test"],
+            ["Penn Matrix Analysis Test"],
+            ["Penn Line Orientation Test"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S12",
+        "Structured / Multiple Filters",
+        (
+            "Which Executive Function tests "
+            "are 5 minutes or longer?"
+        ),
+        "structured",
+        required=[
+            [
+                "Abstraction Inhibition "
+                "and Memory Test"
+            ],
+            ["Penn N-Back Test"],
+            [
+                "Penn Continuous "
+                "Performance Test"
+            ],
+            ["Go/No-Go Test"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S13",
+        "Structured / Range",
+        (
+            "Which tests take between "
+            "3 and 6 minutes?"
+        ),
+        "structured",
+        required=[
+            ["Visual Object Learning Test"],
+            ["Penn Word Memory Test"],
+            [
+                "Penn Continuous "
+                "Performance Test"
+            ],
+            ["Effort Discounting Test"],
+        ],
+        forbidden=[
+            "Penn N-Back Test",
+            (
+                "Abstraction Inhibition "
+                "and Memory Test"
+            ),
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S14",
+        "Structured / Missing Values",
+        (
+            "Which tests have no "
+            "duration listed?"
+        ),
+        "structured",
+        required=[
+            ["Stroop Test"],
+            [
+                "Psychomotor Vigilance "
+                "Test"
+            ],
+            ["Penn Reading Assessment"],
+            ["Penn Trailmaking Test A"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S15",
+        "Structured / Missing Values",
+        (
+            "How many tests do not have "
+            "a duration listed?"
+        ),
+        "structured",
+        required=[
+            ["9"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S16",
+        "Structured / Missing Values",
+        (
+            "How many tests have a "
+            "duration listed?"
+        ),
+        "structured",
+        required=[
+            ["19"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S17",
+        "Structured / Sort",
+        "What are the three longest tests?",
+        "structured",
+        required=[
+            [
+                "Abstraction Inhibition "
+                "and Memory Test"
+            ],
+            ["Penn N-Back Test"],
+            ["Effort Discounting Test"],
+            ["10 minutes"],
+            ["6 minutes"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S18",
+        "Structured / Sort",
+        "What are the two shortest tests?",
+        "structured",
+        required=[
+            ["Digit Symbol Recall Test"],
+            ["Motor Praxis Test"],
+            ["1.5 minutes"],
+            ["2 minutes"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S19",
+        "Structured / Zero Results",
+        (
+            "Which tests take more than "
+            "100 minutes?"
+        ),
+        "structured",
+        required=[
+            ["no tests", "no matching"],
+            ["100 minutes"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S20",
+        "Structured / Lookup",
+        "How long is the Penn N-Back Test?",
+        "structured",
+        required=[
+            ["Penn N-Back Test"],
+            ["10 minutes"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S21",
+        "Structured / Lookup",
+        (
+            "What domain is the "
+            "Penn N-Back Test in?"
+        ),
+        "structured",
+        required=[
+            ["Penn N-Back Test"],
+            ["Executive Function"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S22",
+        "Structured / Lookup",
+        (
+            "What subdomain is the "
+            "Penn N-Back Test in?"
+        ),
+        "structured",
+        required=[
+            ["Penn N-Back Test"],
+            ["Working Memory"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S23",
+        "Structured / Exact Numeric",
+        (
+            "Which tests take exactly "
+            "5 minutes?"
+        ),
+        "structured",
+        required=[
+            [
+                "Penn Continuous "
+                "Performance Test"
+            ],
+            ["Go/No-Go Test"],
+            ["Penn Matrix Analysis Test"],
+            ["Penn Line Orientation Test"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S24",
+        "Structured / Comparison",
+        (
+            "Which tests take at most "
+            "2.5 minutes?"
+        ),
+        "structured",
+        required=[
+            ["Digit Symbol Recall Test"],
+            ["Motor Praxis Test"],
+            ["Finger Tapping Test"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "S25",
+        "Structured / Multiple Fields",
+        (
+            "Give me all the tests based "
+            "on their domains."
+        ),
+        "structured",
+        required=[
+            [
+                "Abstraction Inhibition "
+                "and Memory Test"
+            ],
+            ["domain: Executive Function"],
+            ["Penn Word Memory Test"],
+            ["domain: Episodic Memory"],
+            ["Finger Tapping Test"],
+            [
+                "domain: "
+                "Sensorimotor Speed"
+            ],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    # --------------------------------------------------
+    # RAG
+    # --------------------------------------------------
+
+    case(
+        "R01",
+        "RAG / Definition",
+        "Tell me something about PennCNB.",
+        "rag",
+        required=[
+            [
+                "web application",
+                "web-based",
+            ],
+            ["cognitive function"],
+            ["accuracy"],
+            ["speed"],
+        ],
+        evidence=[
+            ["web application"],
+            ["cognitive function"],
+        ],
+        expected_sources=[
+            "Administrator_Manual.pdf",
+        ],
+    ),
+
+    case(
+        "R02",
+        "RAG / Procedure",
+        "How do I skip a test?",
+        "rag",
+        required=[
             ["command", "⌘"],
-            ["control", "ctrl"],
+            ["ctrl", "control"],
+            ["period"],
+            [
+                "not scored",
+                "wont be scored",
+            ],
+        ],
+        evidence=[
+            ["command"],
             ["period"],
         ],
-    },
-
-    # --------------------------------------------------
-    # Whether / conditions question
-    # --------------------------------------------------
-    {
-        "name": "When skipping is allowed",
-
-        "question": "Can I skip a CNB test?",
-
-        "expected_source": "Administrator_Manual.pdf",
-
-        "expected_pages": [26],
-
-        "required_evidence": [
-            ["physically"],
-            ["practice trials"],
-            ["refuses", "refuse"],
+        expected_sources=[
+            "Administrator_Manual.pdf",
         ],
+    ),
 
-        "required_answer": [
-            ["physically"],
-            ["practice"],
-            ["refuses", "refuse", "quits", "quit"],
-        ],
-    },
-
-    # --------------------------------------------------
-    # Definition / abbreviation
-    # --------------------------------------------------
-    {
-        "name": "CNB definition",
-
-        "question": "What is CNB?",
-
-        "expected_source": "Administrator_Manual.pdf",
-
-        "expected_pages": [2],
-
-        "required_evidence": [
-            ["web application"],
-            ["cognitive function"],
-        ],
-
-        "required_answer": [
-            ["web application"],
-            ["cognitive function"],
-        ],
-    },
-
-    # --------------------------------------------------
-    # Direct factual question
-    # --------------------------------------------------
-    {
-        "name": "N-Back construct",
-
-        "question": "What does the Penn N-Back Test measure?",
-
-        "expected_source": "Explore_Tests_Content.pdf",
-
-        "expected_pages": [5, 6],
-
-        "required_evidence": [
-            ["working memory"],
-        ],
-
-        "required_answer": [
-            ["working memory"],
-        ],
-    },
-
-    # --------------------------------------------------
-    # Direct factual question
-    # --------------------------------------------------
-    {
-        "name": "Word Memory duration",
-
-        "question": (
-            "How long does the Penn Word Memory Test take?"
+    case(
+        "R03",
+        "RAG / Consequence",
+        (
+            "What happens to a test "
+            "after I skip it?"
         ),
-
-        "expected_source": "Explore_Tests_Content.pdf",
-
-        "expected_pages": [9],
-
-        "required_evidence": [
-            ["3.5"],
+        "rag",
+        required=[
+            [
+                "not scored",
+                "wont be scored",
+                "scores are not generated",
+                "score is not generated",
+                "no scores are generated",
+                "no score is generated",
+                (
+                    "scores for the task "
+                    "are not generated"
+                ),
+            ],
+            [
+                "cannot administer",
+                "cant administer",
+                "cannot go back",
+                "cant go back",
+            ],
         ],
-
-        "required_answer": [
-            ["3.5"],
+        evidence=[
+            [
+                (
+                    "scores for the task "
+                    "are not generated"
+                ),
+                "only complete tests are scored",
+                "not scored",
+            ],
+            [
+                "cant go back",
+                "cannot go back",
+            ],
         ],
-    },
+        expected_sources=[
+            "Administrator_Manual.pdf",
+        ],
+    ),
 
-    # --------------------------------------------------
-    # Procedure / recovery question
-    # --------------------------------------------------
-    {
-        "name": "Browser closed during assessment",
-
-        "question": (
-            "What happens if a participant accidentally closes "
-            "the browser during an assessment?"
+    case(
+        "R04",
+        "RAG / Resume",
+        (
+            "If I close the browser during a test, "
+            "can I continue later?"
         ),
-
-        "expected_source": "Administrator_Manual.pdf",
-
-        "expected_pages": [15, 16, 17],
-
-        "required_evidence": [
+        "rag",
+        required=[
+            [
+                "resume",
+                "continue",
+                "reopen",
+                "open the same",
+            ],
+            [
+                "left off",
+                "where you left off",
+            ],
+            ["link"],
+        ],
+        evidence=[
             ["link"],
             ["left off"],
         ],
-
-        "required_answer": [
-            ["link"],
-            ["resume", "left off", "continue"],
+        expected_sources=[
+            "Administrator_Manual.pdf",
         ],
-    },
+    ),
 
-    # --------------------------------------------------
-    # Environment recommendation
-    # --------------------------------------------------
-    {
-        "name": "Remote testing environment",
-
-        "question": (
-            "What kind of environment should someone use "
-            "when taking the CNB remotely?"
+    case(
+        "R05",
+        "RAG / Remote Environment",
+        (
+            "What kind of environment "
+            "should someone use when "
+            "taking the CNB remotely?"
         ),
-
-        "expected_source": "Administrator_Manual.pdf",
-
-        "expected_pages": [12],
-
-        "required_evidence": [
+        "rag",
+        required=[
+            ["quiet"],
+            ["well-lit", "well lit"],
+            ["distraction"],
+            ["private"],
+        ],
+        evidence=[
             ["quiet"],
             ["well-lit", "well lit"],
             ["distraction"],
         ],
-
-        "required_answer": [
-            ["quiet"],
-            ["well-lit", "well lit"],
-            ["distraction"],
+        expected_sources=[
+            "Administrator_Manual.pdf",
         ],
-    },
+    ),
+
+    case(
+        "R06",
+        "RAG / Test Description",
+        (
+            "What does the Penn N-Back "
+            "Test measure?"
+        ),
+        "rag",
+        required=[
+            ["working memory"],
+        ],
+        evidence=[
+            ["working memory"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "R07",
+        "RAG / Support",
+        "Who do I call for support?",
+        "rag",
+        required=[
+            ["ticket"],
+            ["PennCNB"],
+        ],
+        expected_sources=[
+            "Administrator_Manual.pdf",
+        ],
+    ),
+
+    # Text extraction does not currently establish a
+    # dedicated support URL, so refusal is safest.
+    case(
+        "R08",
+        "RAG / Support",
+        (
+            "Can you give me the link to "
+            "the PennCNB support team?"
+        ),
+        "rag",
+        expected_refusal=True,
+    ),
+
+    case(
+        "R09",
+        "RAG / Test Description",
+        (
+            "What does the Penn Word "
+            "Memory Test measure?"
+        ),
+        "rag",
+        required=[
+            ["word memory"],
+        ],
+        evidence=[
+            ["word memory"],
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
+    ),
+
+    case(
+        "R10",
+        "RAG / Support",
+        (
+            "What information should I "
+            "include when submitting a "
+            "support ticket?"
+        ),
+        "rag",
+        required=[
+            ["battery"],
+            ["site"],
+            [
+                "admin id",
+                "administrator id",
+            ],
+        ],
+        evidence=[
+            ["battery name"],
+            ["site"],
+            ["admin id"],
+        ],
+        expected_sources=[
+            "Administrator_Manual.pdf",
+        ],
+    ),
 
     # --------------------------------------------------
-    # Unsupported question
+    # STRUCTURED -> RAG FALLBACK
     # --------------------------------------------------
-    {
-        "name": "Unsupported general knowledge",
 
-        "question": "What is the capital of France?",
+    case(
+        "F01",
+        (
+            "Fallback / Missing "
+            "Structured Value"
+        ),
+        "How long is the Stroop Test?",
+        "structured_to_rag",
+        expected_refusal=True,
+    ),
 
-        "expected_refusal": True,
-    },
+    # --------------------------------------------------
+    # UNSUPPORTED
+    # --------------------------------------------------
+
+    case(
+        "U01",
+        (
+            "Refusal / "
+            "General Knowledge"
+        ),
+        "What is the capital of India?",
+        "rag",
+        expected_refusal=True,
+    ),
+
+    case(
+        "U02",
+        (
+            "Refusal / "
+            "Unsupported PennCNB Fact"
+        ),
+        "Who runs the PennCNB?",
+        "rag",
+        expected_refusal=True,
+    ),
+
+    case(
+        "U03",
+        "Refusal / Weather",
+        (
+            "What is the weather in "
+            "Philadelphia today?"
+        ),
+        "rag",
+        expected_refusal=True,
+    ),
+
+    case(
+        "U04",
+        (
+            "Refusal / "
+            "General Knowledge"
+        ),
+        "What is 2 + 2?",
+        "rag",
+        expected_refusal=True,
+    ),
+
+    case(
+        "U05",
+        (
+            "Refusal / Recommendation"
+        ),
+        (
+            "Recommend a good restaurant "
+            "in Philadelphia."
+        ),
+        "rag",
+        expected_refusal=True,
+    ),
 ]
 
 
-# --------------------------------------------------
-# Text helpers
-# --------------------------------------------------
+# ==================================================
+# Normalization
+# ==================================================
 
 def normalize_text(text):
-    """
-    Normalize text so harmless punctuation and formatting
-    differences do not cause false evaluation failures.
-    """
 
-    text = text.lower()
+    if text is None:
+        return ""
 
-    # Normalize common hyphen/dash characters to spaces
+    text = str(
+        text
+    ).lower()
+
+    # Markdown/backslash escapes.
+    text = text.replace(
+        "\\",
+        ""
+    )
+
+    # Normalize apostrophe variants by removing them.
+    for apostrophe in [
+        "'",
+        "\u2018",
+        "\u2019",
+        "\u02bc",
+    ]:
+
+        text = text.replace(
+            apostrophe,
+            ""
+        )
+
     for dash in [
         "-",
-        "\u2010",  # hyphen
-        "\u2011",  # non-breaking hyphen
-        "\u2012",  # figure dash
-        "\u2013",  # en dash
-        "\u2014",  # em dash
+        "\u2010",
+        "\u2011",
+        "\u2012",
+        "\u2013",
+        "\u2014",
     ]:
-        text = text.replace(dash, " ")
 
-    # Remove simple punctuation that should not affect meaning
+        text = text.replace(
+            dash,
+            " "
+        )
+
     for punctuation in [
         ",",
         ".",
@@ -239,465 +963,1198 @@ def normalize_text(text):
         "[",
         "]",
         "*",
+        "#",
+        "`",
     ]:
-        text = text.replace(punctuation, " ")
 
-    # Collapse repeated whitespace
-    return " ".join(text.split())
-
-
-def contains_group(text, alternatives):
-    """
-    A group passes if ANY acceptable alternative appears.
-
-    Example:
-
-        ["control", "ctrl"]
-
-    Either wording is acceptable.
-    """
-
-    normalized_text = normalize_text(text)
-
-    return any(
-        normalize_text(term) in normalized_text
-        for term in alternatives
-    )
-
-
-def contains_all_groups(text, groups):
-    """
-    Every evidence group must be represented.
-
-    Example:
-
-        [
-            ["command", "⌘"],
-            ["control", "ctrl"],
-            ["period"]
-        ]
-
-    means:
-      command OR ⌘
-      AND
-      control OR ctrl
-      AND
-      period
-    """
-
-    return all(
-        contains_group(text, group)
-        for group in groups
-    )
-
-
-# --------------------------------------------------
-# Source helpers
-# --------------------------------------------------
-
-def pages_overlap(result, expected_pages):
-
-    return any(
-        result["page_start"]
-        <= page
-        <= result["page_end"]
-        for page in expected_pages
-    )
-
-
-def normalized_document_name(name):
-    """
-    Makes citation checking tolerant of:
-
-        Administrator_Manual.pdf
-
-    versus:
-
-        Administrator Manual
-    """
-
-    name = name.lower()
-
-    name = name.replace("_", " ")
-    name = name.replace(".pdf", "")
-
-    return " ".join(name.split())
-
-
-# --------------------------------------------------
-# Evidence evaluation
-# --------------------------------------------------
-
-def find_evidence_rank(results, test):
-    """
-    Return the rank of the first reranked passage that contains
-    the actual required evidence.
-
-    Page number alone is NOT enough.
-    """
-
-    expected_source = test["expected_source"]
-    required_evidence = test["required_evidence"]
-
-    for rank, result in enumerate(results, start=1):
-
-        if result["source"] != expected_source:
-            continue
-
-        if contains_all_groups(
-            result["text"],
-            required_evidence
-        ):
-            return rank
-
-    return None
-
-
-def evidence_available_across_results(results, test):
-    """
-    Some answers may require information spread across multiple
-    reranked chunks.
-
-    Combine the expected source's retrieved evidence and check
-    whether all required concepts are present somewhere in it.
-    """
-
-    expected_source = test["expected_source"]
-
-    combined_text = " ".join(
-        result["text"]
-        for result in results
-        if result["source"] == expected_source
-    )
-
-    return contains_all_groups(
-        combined_text,
-        test["required_evidence"]
-    )
-
-
-def expected_page_found(results, test):
-    """
-    Page matching is retained as a diagnostic,
-    but is no longer sufficient for a PASS.
-    """
-
-    for result in results:
-
-        if result["source"] != test["expected_source"]:
-            continue
-
-        if pages_overlap(
-            result,
-            test["expected_pages"]
-        ):
-            return True
-
-    return False
-
-
-# --------------------------------------------------
-# Answer evaluation
-# --------------------------------------------------
-
-def answer_contains_expected_information(answer, test):
-
-    return contains_all_groups(
-        answer,
-        test["required_answer"]
-    )
-
-
-def answer_contains_expected_source(answer, test):
-
-    expected_name = normalized_document_name(
-        test["expected_source"]
-    )
-
-    answer_name = normalized_document_name(answer)
-
-    return expected_name in answer_name
-
-
-def is_exact_refusal(answer):
-
-    return (
-        normalize_text(answer)
-        == normalize_text(REFUSAL_RESPONSE)
-    )
-
-
-# --------------------------------------------------
-# Counters
-# --------------------------------------------------
-
-positive_tests = 0
-
-evidence_passes = 0
-evidence_top1 = 0
-evidence_top3 = 0
-
-answer_passes = 0
-citation_passes = 0
-
-refusal_tests = 0
-refusal_passes = 0
-
-
-# --------------------------------------------------
-# Run evaluation
-# --------------------------------------------------
-
-for test in TEST_CASES:
-
-    print("\n" + "=" * 80)
-    print(f"TEST: {test['name']}")
-    print(f"QUESTION: {test['question']}")
-    print("=" * 80)
-
-    # --------------------------------------------------
-    # Retrieve using the REAL chatbot pipeline:
-    #
-    # embedding search
-    # -> neighbor expansion
-    # -> reranking
-    # --------------------------------------------------
-
-    results = retrieve_evidence(
-        test["question"]
-    )
-
-    print("\nRERANKED EVIDENCE:")
-
-    for rank, result in enumerate(results, start=1):
-
-        page_display = get_page_display(result)
-
-        print(
-            f"#{rank} | "
-            f"{result['source']} | "
-            f"pages {page_display} | "
-            f"chunk {result['chunk']}"
+        text = text.replace(
+            punctuation,
+            " "
         )
 
-    # --------------------------------------------------
-    # Generate using exactly the same retrieved evidence
-    # --------------------------------------------------
-
-    answer = generate_answer(
-        test["question"],
-        results
+    return " ".join(
+        text.split()
     )
 
-    print("\nANSWER:")
-    print(answer)
+
+# ==================================================
+# Matching helpers
+# ==================================================
+
+def group_matches(
+    text,
+    group
+):
+
+    normalized = normalize_text(
+        text
+    )
+
+    if isinstance(
+        group,
+        str
+    ):
+
+        group = [
+            group
+        ]
+
+    return any(
+        normalize_text(term)
+        in normalized
+        for term in group
+    )
+
+
+def missing_groups(
+    text,
+    groups
+):
+
+    missing = []
+
+    for group in groups:
+
+        if not group_matches(
+            text,
+            group
+        ):
+
+            missing.append(
+                group
+            )
+
+    return missing
+
+
+def present_forbidden_terms(
+    text,
+    forbidden
+):
+
+    normalized = normalize_text(
+        text
+    )
+
+    found = []
+
+    for term in forbidden:
+
+        if (
+            normalize_text(term)
+            in normalized
+        ):
+
+            found.append(
+                term
+            )
+
+    return found
+
+
+# ==================================================
+# Full architecture runner
+# ==================================================
+
+def run_pipeline(question):
+
+    route = route_catalog_question(
+        question
+    )
+
+    payload = {
+        "router_output": route,
+        "structured_query": None,
+        "structured_result": None,
+        "evidence": [],
+        "actual_route": None,
+        "answer": None,
+    }
 
     # --------------------------------------------------
-    # Unsupported / refusal tests
+    # Structured route
     # --------------------------------------------------
 
-    if test.get("expected_refusal"):
+    if route.get(
+        "use_catalog"
+    ):
 
-        refusal_tests += 1
+        query = route[
+            "query"
+        ]
 
-        if is_exact_refusal(answer):
+        structured_result = (
+            execute_catalog_query(
+                query
+            )
+        )
 
-            refusal_passes += 1
+        payload[
+            "structured_query"
+        ] = query
 
-            print(
-                "\nPASS: correctly refused unsupported question."
+        payload[
+            "structured_result"
+        ] = structured_result
+
+        catalog_answer = (
+            format_catalog_result(
+                query,
+                structured_result,
+            )
+        )
+
+        if catalog_answer is not None:
+
+            payload[
+                "actual_route"
+            ] = "structured"
+
+            payload[
+                "answer"
+            ] = catalog_answer
+
+            return payload
+
+        # Structured entity/query recognized, but the
+        # requested value was missing.
+        payload[
+            "actual_route"
+        ] = "structured_to_rag"
+
+        evidence = retrieve_evidence(
+            question
+        )
+
+        payload[
+            "evidence"
+        ] = evidence
+
+        missing_value = (
+            requested_value_is_missing(
+                structured_result
+            )
+        )
+
+        if missing_value:
+
+            explicit_support = (
+                evidence_explicitly_supports_answer(
+                    question,
+                    evidence,
+                )
+            )
+
+            if not explicit_support:
+
+                payload[
+                    "answer"
+                ] = REFUSAL_TEXT
+
+                return payload
+
+        payload[
+            "answer"
+        ] = generate_answer(
+            question,
+            evidence,
+            require_explicit_entity_value=(
+                missing_value
+            ),
+        )
+
+        return payload
+
+    # --------------------------------------------------
+    # Prose RAG
+    # --------------------------------------------------
+
+    payload[
+        "actual_route"
+    ] = "rag"
+
+    evidence = retrieve_evidence(
+        question
+    )
+
+    payload[
+        "evidence"
+    ] = evidence
+
+    payload[
+        "answer"
+    ] = generate_answer(
+        question,
+        evidence,
+    )
+
+    return payload
+
+
+# ==================================================
+# Evaluate one case
+# ==================================================
+
+def evaluate_case(test_case):
+
+    started = time.perf_counter()
+
+    result = {
+        "test": test_case,
+        "error": None,
+        "actual_route": None,
+        "answer": "",
+        "router_output": None,
+        "structured_query": None,
+        "structured_result": None,
+        "evidence": [],
+        "route_ok": False,
+        "content_ok": False,
+        "forbidden_ok": False,
+        "citation_ok": False,
+        "evidence_ok": True,
+        "refusal_ok": True,
+        "passed": False,
+        "failure_reasons": [],
+        "elapsed_seconds": 0,
+    }
+
+    try:
+
+        pipeline = run_pipeline(
+            test_case[
+                "question"
+            ]
+        )
+
+        result.update({
+            "actual_route": pipeline[
+                "actual_route"
+            ],
+            "answer": pipeline[
+                "answer"
+            ],
+            "router_output": pipeline[
+                "router_output"
+            ],
+            "structured_query": pipeline[
+                "structured_query"
+            ],
+            "structured_result": pipeline[
+                "structured_result"
+            ],
+            "evidence": pipeline[
+                "evidence"
+            ],
+        })
+
+        result[
+            "route_ok"
+        ] = (
+            result[
+                "actual_route"
+            ]
+            == test_case[
+                "expected_route"
+            ]
+        )
+
+        if not result[
+            "route_ok"
+        ]:
+
+            result[
+                "failure_reasons"
+            ].append(
+                "Route mismatch: "
+                f"expected "
+                f"{test_case['expected_route']}, "
+                f"got "
+                f"{result['actual_route']}."
+            )
+
+        missing = missing_groups(
+            result[
+                "answer"
+            ],
+            test_case[
+                "required"
+            ],
+        )
+
+        result[
+            "content_ok"
+        ] = not missing
+
+        if missing:
+
+            result[
+                "failure_reasons"
+            ].append(
+                "Missing required answer content: "
+                + repr(
+                    missing
+                )
+            )
+
+        forbidden_found = (
+            present_forbidden_terms(
+                result[
+                    "answer"
+                ],
+                test_case[
+                    "forbidden"
+                ],
+            )
+        )
+
+        result[
+            "forbidden_ok"
+        ] = not forbidden_found
+
+        if forbidden_found:
+
+            result[
+                "failure_reasons"
+            ].append(
+                "Forbidden answer content present: "
+                + repr(
+                    forbidden_found
+                )
+            )
+
+        missing_sources = [
+            source
+            for source in test_case[
+                "expected_sources"
+            ]
+            if normalize_text(
+                source
+            )
+            not in normalize_text(
+                result[
+                    "answer"
+                ]
+            )
+        ]
+
+        result[
+            "citation_ok"
+        ] = not missing_sources
+
+        if missing_sources:
+
+            result[
+                "failure_reasons"
+            ].append(
+                "Missing expected citation source(s): "
+                + repr(
+                    missing_sources
+                )
+            )
+
+        if test_case[
+            "evidence"
+        ]:
+
+            evidence_text = " ".join(
+                item[
+                    "text"
+                ]
+                for item in result[
+                    "evidence"
+                ]
+            )
+
+            missing_evidence = (
+                missing_groups(
+                    evidence_text,
+                    test_case[
+                        "evidence"
+                    ],
+                )
+            )
+
+            result[
+                "evidence_ok"
+            ] = not missing_evidence
+
+            if missing_evidence:
+
+                result[
+                    "failure_reasons"
+                ].append(
+                    "Expected evidence not retrieved: "
+                    + repr(
+                        missing_evidence
+                    )
+                )
+
+        if test_case[
+            "expected_refusal"
+        ]:
+
+            result[
+                "refusal_ok"
+            ] = (
+                normalize_text(
+                    result[
+                        "answer"
+                    ]
+                )
+                == normalize_text(
+                    REFUSAL_TEXT
+                )
+            )
+
+            if not result[
+                "refusal_ok"
+            ]:
+
+                result[
+                    "failure_reasons"
+                ].append(
+                    "Expected exact refusal, "
+                    "but received another answer."
+                )
+
+        result[
+            "passed"
+        ] = all([
+            result[
+                "route_ok"
+            ],
+            result[
+                "content_ok"
+            ],
+            result[
+                "forbidden_ok"
+            ],
+            result[
+                "citation_ok"
+            ],
+            result[
+                "evidence_ok"
+            ],
+            result[
+                "refusal_ok"
+            ],
+        ])
+
+    except Exception as error:
+
+        result[
+            "error"
+        ] = (
+            f"{type(error).__name__}: "
+            f"{error}"
+        )
+
+        result[
+            "failure_reasons"
+        ].append(
+            result[
+                "error"
+            ]
+        )
+
+        result[
+            "passed"
+        ] = False
+
+    result[
+        "elapsed_seconds"
+    ] = (
+        time.perf_counter()
+        - started
+    )
+
+    return result
+
+
+# ==================================================
+# Evidence formatting
+# ==================================================
+
+def format_evidence_summary(
+    evidence
+):
+
+    if not evidence:
+        return "None"
+
+    lines = []
+
+    for index, item in enumerate(
+        evidence,
+        start=1
+    ):
+
+        page_display = (
+            get_page_display(
+                item
+            )
+        )
+
+        hybrid = item.get(
+            "hybrid_score"
+        )
+
+        similarity = item.get(
+            "similarity"
+        )
+
+        sources = item.get(
+            "retrieval_sources",
+            []
+        )
+
+        if hybrid is not None:
+
+            score_display = (
+                f"hybrid={hybrid:.4f}; "
+                f"sources={'+'.join(sources)}"
+            )
+
+        elif similarity is not None:
+
+            score_display = (
+                f"semantic={similarity:.4f}"
             )
 
         else:
 
-            print(
-                "\nFAIL: chatbot should have returned "
-                "the exact refusal response."
-            )
+            score_display = "neighbor"
 
-        continue
+        lines.append(
+            f"{index}. "
+            f"{item['source']} | "
+            f"pages {page_display} | "
+            f"chunk {item['chunk']} | "
+            f"{score_display}"
+        )
 
-    # --------------------------------------------------
-    # Positive tests
-    # --------------------------------------------------
-
-    positive_tests += 1
-
-    evidence_rank = find_evidence_rank(
-        results,
-        test
+    return "\n".join(
+        lines
     )
 
-    evidence_found = evidence_available_across_results(
-        results,
-        test
-    )
 
-    page_found = expected_page_found(
-        results,
-        test
-    )
+def format_evidence_debug(
+    evidence
+):
 
-    # --------------------------------------------------
-    # Evidence result
-    # --------------------------------------------------
+    if not evidence:
+        return "None"
 
-    if evidence_found:
+    lines = []
 
-        evidence_passes += 1
-
-        print(
-            "\nPASS: required evidence is present "
-            "in the reranked context."
-        )
-
-    else:
-
-        print(
-            "\nFAIL: required evidence is missing "
-            "from the reranked context."
-        )
-
-    # --------------------------------------------------
-    # Evidence ranking
-    # --------------------------------------------------
-
-    if evidence_rank == 1:
-
-        evidence_top1 += 1
-        evidence_top3 += 1
-
-        print(
-            "PASS: direct evidence ranked #1."
-        )
-
-    elif evidence_rank is not None:
-
-        evidence_top3 += 1
-
-        print(
-            f"PASS: direct evidence ranked "
-            f"#{evidence_rank}."
-        )
-
-    else:
-
-        print(
-            "INFO: no single reranked chunk contained "
-            "all required evidence."
-        )
-
-    # --------------------------------------------------
-    # Page diagnostic
-    # --------------------------------------------------
-
-    if page_found:
-
-        print(
-            "PASS: expected source page is represented."
-        )
-
-    else:
-
-        print(
-            "WARNING: expected source page was not represented."
-        )
-
-    # --------------------------------------------------
-    # Final answer correctness
-    # --------------------------------------------------
-
-    answer_correct = (
-        not is_exact_refusal(answer)
-        and answer_contains_expected_information(
-            answer,
-            test
-        )
-    )
-
-    if answer_correct:
-
-        answer_passes += 1
-
-        print(
-            "PASS: final answer contains expected information."
-        )
-
-    else:
-
-        print(
-            "FAIL: final answer does not contain "
-            "the expected information."
-        )
-
-    # --------------------------------------------------
-    # Citation check
-    # --------------------------------------------------
-
-    if answer_contains_expected_source(
-        answer,
-        test
+    for index, item in enumerate(
+        evidence,
+        start=1
     ):
 
-        citation_passes += 1
-
-        print(
-            "PASS: final answer cites expected document."
+        page_display = (
+            get_page_display(
+                item
+            )
         )
 
-    else:
-
-        print(
-            "FAIL: final answer does not cite "
-            "the expected document."
+        text = (
+            item[
+                "text"
+            ]
+            .replace(
+                "\n",
+                " "
+            )
+            .strip()
         )
 
+        excerpt = text[
+            :700
+        ]
 
-# --------------------------------------------------
-# Final summary
-# --------------------------------------------------
+        lines.append(
+            f"\nEvidence {index}\n"
+            f"Source: {item['source']}\n"
+            f"Pages: {page_display}\n"
+            f"Chunk: {item['chunk']}\n"
+            f"Excerpt:\n"
+            f"{excerpt}"
+        )
 
-print("\n" + "=" * 80)
-print("PENNCNB RAG EVALUATION SUMMARY")
-print("=" * 80)
-
-if positive_tests:
-
-    print(
-        f"Evidence coverage: "
-        f"{evidence_passes}/{positive_tests} "
-        f"({evidence_passes / positive_tests:.0%})"
-    )
-
-    print(
-        f"Evidence ranked #1: "
-        f"{evidence_top1}/{positive_tests} "
-        f"({evidence_top1 / positive_tests:.0%})"
-    )
-
-    print(
-        f"Evidence in Top 3: "
-        f"{evidence_top3}/{positive_tests} "
-        f"({evidence_top3 / positive_tests:.0%})"
-    )
-
-    print(
-        f"Correct final answers: "
-        f"{answer_passes}/{positive_tests} "
-        f"({answer_passes / positive_tests:.0%})"
-    )
-
-    print(
-        f"Expected document cited: "
-        f"{citation_passes}/{positive_tests} "
-        f"({citation_passes / positive_tests:.0%})"
+    return "\n".join(
+        lines
     )
 
 
-if refusal_tests:
+# ==================================================
+# Report creation
+# ==================================================
+
+def build_report(
+    results,
+    complete=True
+):
+
+    lines = []
+
+    lines.append(
+        "PENNCNB KNOWLEDGE ASSISTANT"
+    )
+
+    lines.append(
+        "EVALUATION REPORT"
+    )
+
+    lines.append("")
+
+    lines.append(
+        "Run started: "
+        + RUN_TIMESTAMP.strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+    )
+
+    lines.append(
+        "Status: "
+        + (
+            "COMPLETE"
+            if complete
+            else "IN PROGRESS"
+        )
+    )
+
+    lines.append("")
+
+    total = len(
+        results
+    )
+
+    passed = sum(
+        result[
+            "passed"
+        ]
+        for result in results
+    )
+
+    failed = (
+        total - passed
+    )
+
+    route_passed = sum(
+        result[
+            "route_ok"
+        ]
+        for result in results
+    )
+
+    answer_passed = sum(
+        (
+            result[
+                "content_ok"
+            ]
+            and result[
+                "forbidden_ok"
+            ]
+        )
+        for result in results
+    )
+
+    citation_passed = sum(
+        result[
+            "citation_ok"
+        ]
+        for result in results
+    )
+
+    evidence_tests = [
+        result
+        for result in results
+        if result[
+            "test"
+        ][
+            "evidence"
+        ]
+    ]
+
+    evidence_passed = sum(
+        result[
+            "evidence_ok"
+        ]
+        for result in evidence_tests
+    )
+
+    refusal_tests = [
+        result
+        for result in results
+        if result[
+            "test"
+        ][
+            "expected_refusal"
+        ]
+    ]
+
+    refusal_passed = sum(
+        result[
+            "refusal_ok"
+        ]
+        for result in refusal_tests
+    )
+
+    lines.extend([
+        "=" * 80,
+        "SUMMARY",
+        "=" * 80,
+        "",
+        (
+            f"Tests completed: "
+            f"{total}/"
+            f"{len(TEST_CASES)}"
+        ),
+        f"Passed: {passed}",
+        f"Failed: {failed}",
+    ])
+
+    if total:
+
+        lines.append(
+            "Overall accuracy: "
+            f"{passed / total * 100:.1f}%"
+        )
+
+        lines.append(
+            "Routing accuracy: "
+            f"{route_passed}/{total} "
+            f"("
+            f"{route_passed / total * 100:.1f}%"
+            f")"
+        )
+
+        lines.append(
+            "Answer-content accuracy: "
+            f"{answer_passed}/{total} "
+            f"("
+            f"{answer_passed / total * 100:.1f}%"
+            f")"
+        )
+
+        lines.append(
+            "Citation accuracy: "
+            f"{citation_passed}/{total} "
+            f"("
+            f"{citation_passed / total * 100:.1f}%"
+            f")"
+        )
+
+    if evidence_tests:
+
+        lines.append(
+            "RAG evidence coverage: "
+            f"{evidence_passed}/"
+            f"{len(evidence_tests)} "
+            f"("
+            f"{evidence_passed / len(evidence_tests) * 100:.1f}%"
+            f")"
+        )
+
+    if refusal_tests:
+
+        lines.append(
+            "Correct refusals: "
+            f"{refusal_passed}/"
+            f"{len(refusal_tests)} "
+            f"("
+            f"{refusal_passed / len(refusal_tests) * 100:.1f}%"
+            f")"
+        )
+
+    lines.extend([
+        "",
+        "=" * 80,
+        "RESULTS BY CATEGORY",
+        "=" * 80,
+        "",
+    ])
+
+    categories = sorted({
+        result[
+            "test"
+        ][
+            "category"
+        ]
+        for result in results
+    })
+
+    for category in categories:
+
+        category_results = [
+            result
+            for result in results
+            if result[
+                "test"
+            ][
+                "category"
+            ]
+            == category
+        ]
+
+        category_passed = sum(
+            result[
+                "passed"
+            ]
+            for result in category_results
+        )
+
+        lines.append(
+            f"{category}: "
+            f"{category_passed}/"
+            f"{len(category_results)}"
+        )
+
+    failed_results = [
+        result
+        for result in results
+        if not result[
+            "passed"
+        ]
+    ]
+
+    lines.extend([
+        "",
+        "=" * 80,
+        "FAILED TESTS",
+        "=" * 80,
+        "",
+    ])
+
+    if not failed_results:
+        lines.append(
+            "None."
+        )
+
+    for result in failed_results:
+
+        test = result[
+            "test"
+        ]
+
+        lines.extend([
+            "-" * 80,
+            f"{test['id']} - FAIL",
+            (
+                f"Category: "
+                f"{test['category']}"
+            ),
+            "",
+            "Question:",
+            test[
+                "question"
+            ],
+            "",
+            "Expected route:",
+            test[
+                "expected_route"
+            ],
+            "",
+            "Actual route:",
+            str(
+                result[
+                    "actual_route"
+                ]
+            ),
+            "",
+            "Failure reason(s):",
+        ])
+
+        for reason in result[
+            "failure_reasons"
+        ]:
+
+            lines.append(
+                f"- {reason}"
+            )
+
+        lines.extend([
+            "",
+            "Answer:",
+            (
+                result[
+                    "answer"
+                ]
+                or "(none)"
+            ),
+        ])
+
+        if (
+            result[
+                "structured_query"
+            ]
+            is not None
+        ):
+
+            lines.extend([
+                "",
+                "Structured query:",
+                json.dumps(
+                    result[
+                        "structured_query"
+                    ],
+                    indent=2,
+                    ensure_ascii=False,
+                ),
+            ])
+
+        if (
+            result[
+                "structured_result"
+            ]
+            is not None
+        ):
+
+            lines.extend([
+                "",
+                (
+                    "Structured "
+                    "projected records:"
+                ),
+                json.dumps(
+                    result[
+                        "structured_result"
+                    ].get(
+                        "projected_records",
+                        [],
+                    ),
+                    indent=2,
+                    ensure_ascii=False,
+                ),
+            ])
+
+        if result[
+            "evidence"
+        ]:
+
+            lines.extend([
+                "",
+                "Retrieved evidence:",
+                format_evidence_debug(
+                    result[
+                        "evidence"
+                    ]
+                ),
+            ])
+
+        lines.append("")
+
+    lines.extend([
+        "",
+        "=" * 80,
+        "DETAILED RESULTS",
+        "=" * 80,
+        "",
+    ])
+
+    for result in results:
+
+        test = result[
+            "test"
+        ]
+
+        status = (
+            "PASS"
+            if result[
+                "passed"
+            ]
+            else "FAIL"
+        )
+
+        lines.extend([
+            "-" * 80,
+            f"{test['id']} - {status}",
+            (
+                f"Category: "
+                f"{test['category']}"
+            ),
+            (
+                f"Runtime: "
+                f"{result['elapsed_seconds']:.2f} "
+                "seconds"
+            ),
+            "",
+            "Question:",
+            test[
+                "question"
+            ],
+            "",
+            (
+                f"Expected route: "
+                f"{test['expected_route']}"
+            ),
+            (
+                f"Actual route: "
+                f"{result['actual_route']}"
+            ),
+            "",
+            "Answer:",
+            (
+                result[
+                    "answer"
+                ]
+                or "(none)"
+            ),
+            "",
+            "Checks:",
+            (
+                "Route: "
+                + (
+                    "PASS"
+                    if result[
+                        "route_ok"
+                    ]
+                    else "FAIL"
+                )
+            ),
+            (
+                "Content: "
+                + (
+                    "PASS"
+                    if result[
+                        "content_ok"
+                    ]
+                    else "FAIL"
+                )
+            ),
+            (
+                "Forbidden content: "
+                + (
+                    "PASS"
+                    if result[
+                        "forbidden_ok"
+                    ]
+                    else "FAIL"
+                )
+            ),
+            (
+                "Citation: "
+                + (
+                    "PASS"
+                    if result[
+                        "citation_ok"
+                    ]
+                    else "FAIL"
+                )
+            ),
+            (
+                "Evidence: "
+                + (
+                    "PASS"
+                    if result[
+                        "evidence_ok"
+                    ]
+                    else "FAIL"
+                )
+            ),
+            (
+                "Refusal: "
+                + (
+                    "PASS"
+                    if result[
+                        "refusal_ok"
+                    ]
+                    else "FAIL"
+                )
+            ),
+        ])
+
+        if (
+            result[
+                "structured_query"
+            ]
+            is not None
+        ):
+
+            lines.extend([
+                "",
+                "Structured query:",
+                json.dumps(
+                    result[
+                        "structured_query"
+                    ],
+                    indent=2,
+                    ensure_ascii=False,
+                ),
+            ])
+
+        if result[
+            "evidence"
+        ]:
+
+            lines.extend([
+                "",
+                "Evidence sources:",
+                format_evidence_summary(
+                    result[
+                        "evidence"
+                    ]
+                ),
+            ])
+
+        lines.append("")
+
+    return "\n".join(
+        lines
+    )
+
+
+def save_report(
+    results,
+    complete=True
+):
+
+    REPORT_FILE.write_text(
+        build_report(
+            results,
+            complete=complete,
+        ),
+        encoding="utf-8",
+    )
+
+
+def main():
+
+    results = []
+
+    for test_case in TEST_CASES:
+
+        result = evaluate_case(
+            test_case
+        )
+
+        results.append(
+            result
+        )
+
+        # Preserve a readable partial report if
+        # the run is interrupted.
+        save_report(
+            results,
+            complete=False,
+        )
+
+    save_report(
+        results,
+        complete=True,
+    )
 
     print(
-        f"Correct refusals: "
-        f"{refusal_passes}/{refusal_tests} "
-        f"({refusal_passes / refusal_tests:.0%})"
+        "\nEvaluation complete."
     )
+
+    print(
+        f"Report saved to: "
+        f"{REPORT_FILE}"
+    )
+
+
+if __name__ == "__main__":
+    main()

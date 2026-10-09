@@ -18,7 +18,6 @@ def compress_pages(pages):
     Convert page lists into readable page ranges.
 
     Examples:
-
     [1]       -> "p. 1"
     [1, 2, 3] -> "pp. 1-3"
     [1, 3]    -> "pp. 1, 3"
@@ -27,7 +26,9 @@ def compress_pages(pages):
     if not pages:
         return ""
 
-    pages = sorted(set(pages))
+    pages = sorted(
+        set(pages)
+    )
 
     ranges = []
 
@@ -37,15 +38,18 @@ def compress_pages(pages):
     for page in pages[1:]:
 
         if page == previous + 1:
+
             previous = page
             continue
 
         if start == previous:
+
             ranges.append(
                 str(start)
             )
 
         else:
+
             ranges.append(
                 f"{start}-{previous}"
             )
@@ -117,16 +121,11 @@ def format_sources(records):
 def format_catalog_wide_source():
     """
     Citation used for valid zero-result queries.
-
-    A zero-result answer is based on checking the
-    entire approved catalog rather than on matching rows.
     """
 
-    citation = format_sources(
+    return format_sources(
         tests
     )
-
-    return citation
 
 
 # --------------------------------------------------
@@ -164,16 +163,14 @@ def format_value(
             value
         )
 
-    return str(value)
+    return str(
+        value
+    )
 
 
 def format_english_list(values):
     """
     Convert a Python list into natural English.
-
-    ["A"]       -> A
-    ["A", "B"]  -> A and B
-    ["A","B","C"] -> A, B, and C
     """
 
     values = [
@@ -206,9 +203,7 @@ def format_english_list(values):
 # Filter descriptions
 # --------------------------------------------------
 
-def describe_filter(
-    filter_rule
-):
+def describe_filter(filter_rule):
     """
     Convert one structured filter into readable English.
     """
@@ -225,71 +220,48 @@ def describe_filter(
         "value"
     )
 
-    # --------------------------------------------------
-    # Domain
-    # --------------------------------------------------
-
     if field == "domain":
 
         if operator == "equals":
-
             return (
                 f"in the {value} domain"
             )
 
         if operator == "not_equals":
-
             return (
                 f"outside the {value} domain"
             )
 
-    # --------------------------------------------------
-    # Subdomain
-    # --------------------------------------------------
-
     if field == "subdomain":
 
         if operator == "equals":
-
             return (
                 f"associated with {value}"
             )
 
         if operator == "contains":
-
             return (
                 f"with a subdomain containing "
                 f"{value}"
             )
 
         if operator == "not_equals":
-
             return (
                 f"not associated with {value}"
             )
 
-    # --------------------------------------------------
-    # Test name
-    # --------------------------------------------------
-
     if field == "test_name":
 
         if operator == "equals":
-
             return (
                 f"named {value}"
             )
 
         if operator == "contains":
-
             return (
                 f"with a name containing "
                 f"{value}"
             )
-
-    # --------------------------------------------------
-    # Duration
-    # --------------------------------------------------
 
     if field == "duration_minutes":
 
@@ -300,62 +272,50 @@ def describe_filter(
         )
 
         if operator == "equals":
-
             return (
                 f"with a listed duration of "
                 f"{duration}"
             )
 
         if operator == "not_equals":
-
             return (
                 f"with a listed duration other "
                 f"than {duration}"
             )
 
         if operator == "greater_than":
-
             return (
                 f"with listed durations greater "
                 f"than {duration}"
             )
 
         if operator == "greater_than_or_equal":
-
             return (
                 f"with listed durations of at "
                 f"least {duration}"
             )
 
         if operator == "less_than":
-
             return (
                 f"with listed durations less "
                 f"than {duration}"
             )
 
         if operator == "less_than_or_equal":
-
             return (
                 f"with listed durations of at "
                 f"most {duration}"
             )
 
         if operator == "is_null":
-
             return (
                 "without a listed duration"
             )
 
         if operator == "is_not_null":
-
             return (
                 "with a listed duration"
             )
-
-    # --------------------------------------------------
-    # Generic fallback
-    # --------------------------------------------------
 
     return (
         f"where {field} {operator} {value}"
@@ -378,7 +338,6 @@ def describe_filters(filters):
     ]
 
     if len(descriptions) == 1:
-
         return descriptions[0]
 
     return (
@@ -398,22 +357,7 @@ def format_projected_record(
 ):
     """
     Format one projected result row.
-
-    Examples:
-
-    {"test_name": "N-Back"}
-        -> N-Back
-
-    {
-        "test_name": "N-Back",
-        "duration_minutes": 10
-    }
-        -> Penn N-Back Test (10 minutes)
     """
-
-    # --------------------------------------------------
-    # Test name + additional fields
-    # --------------------------------------------------
 
     if "test_name" in return_fields:
 
@@ -428,7 +372,6 @@ def format_projected_record(
         ]
 
         if not extra_fields:
-
             return str(
                 test_name
             )
@@ -439,7 +382,7 @@ def format_projected_record(
 
             value = format_value(
                 field,
-                record.get(field)
+                record.get(field),
             )
 
             if field == "domain":
@@ -465,22 +408,14 @@ def format_projected_record(
             f"({'; '.join(extra_values)})"
         )
 
-    # --------------------------------------------------
-    # Single field without test name
-    # --------------------------------------------------
-
     if len(return_fields) == 1:
 
         field = return_fields[0]
 
         return format_value(
             field,
-            record.get(field)
+            record.get(field),
         )
-
-    # --------------------------------------------------
-    # Multiple fields without test name
-    # --------------------------------------------------
 
     parts = []
 
@@ -488,7 +423,7 @@ def format_projected_record(
 
         value = format_value(
             field,
-            record.get(field)
+            record.get(field),
         )
 
         parts.append(
@@ -511,7 +446,7 @@ def format_projected_records(
     values = [
         format_projected_record(
             record,
-            return_fields
+            return_fields,
         )
         for record in projected_records
     ]
@@ -522,27 +457,20 @@ def format_projected_records(
 
 
 # --------------------------------------------------
-# Detect missing requested values
+# Missing requested values
 # --------------------------------------------------
 
-def requested_value_is_missing(
-    result
-):
+def requested_value_is_missing(result):
     """
-    Detect a specific lookup where the requested
-    field exists in the schema but the catalog value
-    is missing.
+    Detect a specific lookup where the requested field
+    is present in the schema but missing in the catalog.
 
     Example:
-
-    User:
-        How long is the Stroop Test?
-
-    Catalog:
+        "How long is the Stroop Test?"
         duration_minutes = None
 
-    In that situation we return None so prose RAG
-    gets a chance to find an answer elsewhere.
+    This should fall through to prose RAG, but prose must
+    explicitly establish the missing value before answering.
     """
 
     projected_records = result.get(
@@ -560,15 +488,20 @@ def requested_value_is_missing(
         []
     )
 
-    if len(projected_records) != 1:
+    if len(
+        projected_records
+    ) != 1:
         return False
 
-    # This behavior is mainly for specific test lookups.
     specific_test_lookup = any(
-        filter_rule.get("field")
+        filter_rule.get(
+            "field"
+        )
         == "test_name"
 
-        and filter_rule.get("operator")
+        and filter_rule.get(
+            "operator"
+        )
         == "equals"
 
         for filter_rule in filters
@@ -591,7 +524,7 @@ def requested_value_is_missing(
 
 
 # --------------------------------------------------
-# Special formatting for single-test metadata
+# Single-test metadata formatting
 # --------------------------------------------------
 
 def format_single_test_result(
@@ -599,8 +532,7 @@ def format_single_test_result(
     return_fields
 ):
     """
-    Produce concise answers for single-test metadata
-    lookups.
+    Produce concise answers for single-test metadata.
     """
 
     if "test_name" not in return_fields:
@@ -609,10 +541,6 @@ def format_single_test_result(
     test_name = projected_record.get(
         "test_name"
     )
-
-    # --------------------------------------------------
-    # Duration
-    # --------------------------------------------------
 
     if return_fields == [
         "test_name",
@@ -633,10 +561,6 @@ def format_single_test_result(
             f"{duration}."
         )
 
-    # --------------------------------------------------
-    # Domain
-    # --------------------------------------------------
-
     if return_fields == [
         "test_name",
         "domain",
@@ -653,10 +577,6 @@ def format_single_test_result(
             f"{test_name} is in the "
             f"{domain} domain."
         )
-
-    # --------------------------------------------------
-    # Subdomain
-    # --------------------------------------------------
 
     if return_fields == [
         "test_name",
@@ -687,8 +607,8 @@ def format_catalog_result(
     result
 ):
     """
-    Convert a validated structured query result into
-    a deterministic user-facing answer.
+    Convert a validated structured query result into a
+    deterministic user-facing answer.
 
     No LLM is used here.
     """
@@ -740,14 +660,11 @@ def format_catalog_result(
         records
     )
 
-    # --------------------------------------------------
-    # Missing value fallback
-    # --------------------------------------------------
-
+    # A specific requested value is missing from the
+    # structured catalog. Give prose RAG a chance.
     if requested_value_is_missing(
         result
     ):
-
         return None
 
     # --------------------------------------------------
@@ -842,7 +759,7 @@ def format_catalog_result(
         single_answer = (
             format_single_test_result(
                 projected_records[0],
-                return_fields
+                return_fields,
             )
         )
 
@@ -864,7 +781,7 @@ def format_catalog_result(
 
         values = format_projected_records(
             projected_records,
-            return_fields
+            return_fields,
         )
 
         if len(return_fields) == 1:
@@ -872,19 +789,15 @@ def format_catalog_result(
             field = return_fields[0]
 
             if field == "domain":
-
                 label = "domains"
 
             elif field == "subdomain":
-
                 label = "subdomains"
 
             elif field == "test_name":
-
                 label = "tests"
 
             else:
-
                 label = field
 
         else:
@@ -916,13 +829,15 @@ def format_catalog_result(
         return answer
 
     # --------------------------------------------------
-    # SORTED TOP-N RESULTS
+    # SORTED TOP-N
     # --------------------------------------------------
 
     if (
         sort_config
         and limit is not None
-        and sort_config.get("field")
+        and sort_config.get(
+            "field"
+        )
         == "duration_minutes"
     ):
 
@@ -932,20 +847,14 @@ def format_catalog_result(
 
         values = format_projected_records(
             projected_records,
-            return_fields
+            return_fields,
         )
 
-        if direction == "desc":
-
-            description = (
-                f"{limit} longest"
-            )
-
-        else:
-
-            description = (
-                f"{limit} shortest"
-            )
+        description = (
+            f"{limit} longest"
+            if direction == "desc"
+            else f"{limit} shortest"
+        )
 
         answer = (
             f"The {description} tests with "
@@ -972,7 +881,7 @@ def format_catalog_result(
 
         values = format_projected_records(
             projected_records,
-            return_fields
+            return_fields,
         )
 
         noun = (
@@ -1013,7 +922,7 @@ def format_catalog_result(
 
         values = format_projected_records(
             projected_records,
-            return_fields
+            return_fields,
         )
 
         if filter_description:
@@ -1039,31 +948,24 @@ def format_catalog_result(
 
         return answer
 
-    # --------------------------------------------------
-    # Fallback
-    # --------------------------------------------------
-
     return None
 
 
 # --------------------------------------------------
-# Complete structured-answer pipeline
+# Structured attempt object
 # --------------------------------------------------
 
-def answer_catalog_question(
-    question
-):
+def get_catalog_attempt(question):
     """
-    Attempt to answer a question using the structured
-    Explore Tests catalog.
+    Run the structured catalog path while preserving
+    why it did or did not answer.
 
-    Returns:
-
-    str
-        if the structured catalog can answer.
-
-    None
-        if the question should fall through to prose RAG.
+    Returns a dictionary with:
+    - use_catalog
+    - answer
+    - query
+    - result
+    - missing_requested_value
     """
 
     route = route_catalog_question(
@@ -1074,7 +976,13 @@ def answer_catalog_question(
         "use_catalog"
     ]:
 
-        return None
+        return {
+            "use_catalog": False,
+            "answer": None,
+            "query": None,
+            "result": None,
+            "missing_requested_value": False,
+        }
 
     query = route[
         "query"
@@ -1084,132 +992,37 @@ def answer_catalog_question(
         query
     )
 
-    return format_catalog_result(
-        query,
-        result
+    missing_requested_value = (
+        requested_value_is_missing(
+            result
+        )
     )
 
+    answer = format_catalog_result(
+        query,
+        result,
+    )
 
-# --------------------------------------------------
-# Test complete structured-answer pipeline
-# --------------------------------------------------
-
-if __name__ == "__main__":
-
-    TEST_QUESTIONS = [
-
-        "How many tests does CNB have?",
-
-        "What are the test domains?",
-
-        "How many unique domains are there?",
-
-        (
-            "Which tests are in the "
-            "Executive Function domain?"
+    return {
+        "use_catalog": True,
+        "answer": answer,
+        "query": query,
+        "result": result,
+        "missing_requested_value": (
+            missing_requested_value
         ),
+    }
 
-        (
-            "How many Social Cognition "
-            "tests are there?"
-        ),
 
-        (
-            "Which tests are associated "
-            "with Working Memory?"
-        ),
+def answer_catalog_question(question):
+    """
+    Backward-compatible public helper.
+    """
 
-        "How long is the Penn N-Back Test?",
+    attempt = get_catalog_attempt(
+        question
+    )
 
-        (
-            "What domain is the "
-            "Penn N-Back Test in?"
-        ),
-
-        (
-            "What subdomain is the "
-            "Penn N-Back Test in?"
-        ),
-
-        (
-            "How many tests are more than "
-            "5 minutes? Name all those tests."
-        ),
-
-        (
-            "Which tests take less than "
-            "3 minutes?"
-        ),
-
-        (
-            "Which Executive Function tests "
-            "are 5 minutes or longer?"
-        ),
-
-        (
-            "Which tests take between "
-            "3 and 6 minutes?"
-        ),
-
-        (
-            "Which tests have no "
-            "duration listed?"
-        ),
-
-        (
-            "Which tests have a "
-            "duration listed?"
-        ),
-
-        "What are the three longest tests?",
-
-        "What are the two shortest tests?",
-
-        (
-            "Which tests take more than "
-            "100 minutes?"
-        ),
-
-        (
-            "How long is the Stroop Test?"
-        ),
-
-        "How do I skip a CNB test?",
-
-        (
-            "What does the Penn N-Back "
-            "Test measure?"
-        ),
+    return attempt[
+        "answer"
     ]
-
-
-    for question in TEST_QUESTIONS:
-
-        print(
-            "\n"
-            + "=" * 80
-        )
-
-        print(
-            f"QUESTION: {question}"
-        )
-
-        print(
-            "=" * 80
-        )
-
-        answer = answer_catalog_question(
-            question
-        )
-
-        if answer is None:
-
-            print(
-                "ROUTE TO PROSE RAG"
-            )
-
-        else:
-
-            print(
-                answer
-            )
