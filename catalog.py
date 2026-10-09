@@ -11,24 +11,42 @@ CATALOG_FILE = Path(
 )
 
 
-# Fields that the structured query system is allowed to use
-ALLOWED_FIELDS = {
+QUERYABLE_FIELDS = {
     "test_name",
     "domain",
     "subdomain",
     "duration_minutes",
+}
+
+
+METADATA_FIELDS = {
     "source",
     "page",
 }
 
 
-# Operations our query engine supports
-ALLOWED_OPERATIONS = {
-    "count",
-    "list",
-    "filter",
-    "group",
-    "sort",
+ALL_FIELDS = (
+    QUERYABLE_FIELDS
+    | METADATA_FIELDS
+)
+
+
+NUMERIC_FIELDS = {
+    "duration_minutes",
+    "page",
+}
+
+
+ALLOWED_OPERATORS = {
+    "equals",
+    "not_equals",
+    "greater_than",
+    "greater_than_or_equal",
+    "less_than",
+    "less_than_or_equal",
+    "contains",
+    "is_null",
+    "is_not_null",
 }
 
 
@@ -48,194 +66,551 @@ with open(
 # Basic helpers
 # --------------------------------------------------
 
-def normalize_value(value):
+def normalize_string(value):
     """
     Normalize strings for case-insensitive comparison.
-    Non-string values are returned unchanged.
     """
-
-    if isinstance(value, str):
-        return value.lower().strip()
-
-    return value
-
-
-def values_match(
-    record_value,
-    requested_value,
-    field=None
-):
-    """
-    Compare a catalog value against a requested value.
-
-    Most fields use exact case-insensitive matching.
-
-    Subdomain can contain multiple values separated by
-    semicolons, so each subdomain is checked separately.
-    """
-
-    if record_value is None:
-        return False
-
-    if field == "subdomain":
-
-        record_subdomains = [
-            item.strip().lower()
-            for item in str(record_value).split(";")
-        ]
-
-        requested_value = (
-            str(requested_value)
-            .strip()
-            .lower()
-        )
-
-        return (
-            requested_value
-            in record_subdomains
-        )
 
     return (
-        normalize_value(record_value)
-        == normalize_value(requested_value)
+        str(value)
+        .strip()
+        .lower()
     )
 
 
-def validate_field(field):
+def is_number(value):
     """
-    Prevent queries from accessing fields that are not
-    part of the approved catalog schema.
+    True for integers/floats, but not booleans.
     """
 
-    if field not in ALLOWED_FIELDS:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+    )
+
+
+def split_subdomains(value):
+    """
+    Split semicolon-separated subdomains.
+
+    Example:
+
+    "Abstraction / Mental Flexibility; Working Memory"
+
+    becomes:
+
+    [
+        "abstraction / mental flexibility",
+        "working memory"
+    ]
+    """
+
+    if value is None:
+        return []
+
+    return [
+        item.strip().lower()
+        for item in str(value).split(";")
+        if item.strip()
+    ]
+
+
+# --------------------------------------------------
+# Validation
+# --------------------------------------------------
+
+def validate_field(field):
+
+    if field not in ALL_FIELDS:
+
         raise ValueError(
             f"Unsupported catalog field: {field}"
         )
 
 
-# --------------------------------------------------
-# Filtering
-# --------------------------------------------------
+def validate_queryable_field(field):
 
-def apply_filters(records, filters):
+    if field not in QUERYABLE_FIELDS:
+
+        raise ValueError(
+            f"Field is not queryable: {field}"
+        )
+
+
+def validate_operator(
+    field,
+    operator,
+    value=None
+):
     """
-    Apply one or more exact filters to catalog records.
+    Validate an operator/value combination.
+    """
 
-    Example:
+    if operator not in ALLOWED_OPERATORS:
 
-    {
-        "domain": "Executive Function",
-        "duration_minutes": 5
+        raise ValueError(
+            f"Unsupported operator: {operator}"
+        )
+
+    # Null operators do not need a comparison value.
+    if operator in {
+        "is_null",
+        "is_not_null",
+    }:
+        return
+
+    # Other operators require a value.
+    if value is None:
+
+        raise ValueError(
+            f"Operator '{operator}' requires a value."
+        )
+
+    numeric_comparison_operators = {
+        "greater_than",
+        "greater_than_or_equal",
+        "less_than",
+        "less_than_or_equal",
     }
+
+    # Greater-than / less-than only work on numeric fields.
+    if (
+        operator in numeric_comparison_operators
+        and field not in NUMERIC_FIELDS
+    ):
+
+        raise ValueError(
+            f"Operator '{operator}' cannot be used "
+            f"with non-numeric field '{field}'."
+        )
+
+    # Numeric fields require numeric values for comparisons
+    # and equality.
+    if (
+        field in NUMERIC_FIELDS
+        and operator in {
+            "equals",
+            "not_equals",
+            "greater_than",
+            "greater_than_or_equal",
+            "less_than",
+            "less_than_or_equal",
+        }
+        and not is_number(value)
+    ):
+
+        raise ValueError(
+            f"Field '{field}' requires a numeric value."
+        )
+
+    # Contains only makes sense for text.
+    if (
+        operator == "contains"
+        and field in NUMERIC_FIELDS
+    ):
+
+        raise ValueError(
+            f"Operator 'contains' cannot be used "
+            f"with numeric field '{field}'."
+        )
+
+
+# --------------------------------------------------
+# Comparison logic
+# --------------------------------------------------
+
+def compare_values(
+    record_value,
+    requested_value,
+    operator,
+    field
+):
+
+    # --------------------------------------------------
+    # NULL
+    # --------------------------------------------------
+
+    if operator == "is_null":
+        return record_value is None
+
+    if operator == "is_not_null":
+        return record_value is not None
+
+    if record_value is None:
+        return False
+
+    # --------------------------------------------------
+    # NUMERIC
+    # --------------------------------------------------
+
+    if operator == "greater_than":
+
+        return (
+            record_value
+            > requested_value
+        )
+
+    if operator == "greater_than_or_equal":
+
+        return (
+            record_value
+            >= requested_value
+        )
+
+    if operator == "less_than":
+
+        return (
+            record_value
+            < requested_value
+        )
+
+    if operator == "less_than_or_equal":
+
+        return (
+            record_value
+            <= requested_value
+        )
+
+    # --------------------------------------------------
+    # SUBDOMAIN
+    # --------------------------------------------------
+
+    if field == "subdomain":
+
+        record_subdomains = split_subdomains(
+            record_value
+        )
+
+        requested = normalize_string(
+            requested_value
+        )
+
+        if operator == "equals":
+
+            return (
+                requested
+                in record_subdomains
+            )
+
+        if operator == "not_equals":
+
+            return (
+                requested
+                not in record_subdomains
+            )
+
+        if operator == "contains":
+
+            return any(
+                requested in subdomain
+                for subdomain
+                in record_subdomains
+            )
+
+    # --------------------------------------------------
+    # GENERAL STRING
+    # --------------------------------------------------
+
+    if isinstance(record_value, str):
+
+        record_normalized = normalize_string(
+            record_value
+        )
+
+        requested_normalized = normalize_string(
+            requested_value
+        )
+
+        if operator == "equals":
+
+            return (
+                record_normalized
+                == requested_normalized
+            )
+
+        if operator == "not_equals":
+
+            return (
+                record_normalized
+                != requested_normalized
+            )
+
+        if operator == "contains":
+
+            return (
+                requested_normalized
+                in record_normalized
+            )
+
+    # --------------------------------------------------
+    # GENERAL EQUALITY
+    # --------------------------------------------------
+
+    if operator == "equals":
+
+        return (
+            record_value
+            == requested_value
+        )
+
+    if operator == "not_equals":
+
+        return (
+            record_value
+            != requested_value
+        )
+
+    return False
+
+
+# --------------------------------------------------
+# Filter logic
+# --------------------------------------------------
+
+def record_matches_filter(
+    record,
+    filter_rule
+):
+
+    if not isinstance(filter_rule, dict):
+
+        raise ValueError(
+            "Each filter must be a dictionary."
+        )
+
+    field = filter_rule.get(
+        "field"
+    )
+
+    operator = filter_rule.get(
+        "operator"
+    )
+
+    value = filter_rule.get(
+        "value"
+    )
+
+    validate_queryable_field(
+        field
+    )
+
+    validate_operator(
+        field,
+        operator,
+        value
+    )
+
+    return compare_values(
+        record.get(field),
+        value,
+        operator,
+        field
+    )
+
+
+def apply_filters(
+    records,
+    filters
+):
+    """
+    Apply filters using AND logic.
     """
 
     if not filters:
-        return records
+        return records.copy()
 
-    filtered_records = records
+    if not isinstance(filters, list):
 
-    for field, requested_value in filters.items():
+        raise ValueError(
+            "filters must be a list."
+        )
 
-        validate_field(field)
+    filtered_records = []
 
-        filtered_records = [
-            record
-            for record in filtered_records
-            if values_match(
-                record.get(field),
-                requested_value,
-                field=field
+    for record in records:
+
+        matches_all = all(
+            record_matches_filter(
+                record,
+                filter_rule
             )
-        ]
+            for filter_rule
+            in filters
+        )
+
+        if matches_all:
+
+            filtered_records.append(
+                record
+            )
 
     return filtered_records
 
 
 # --------------------------------------------------
-# Query operations
+# Return-field handling
 # --------------------------------------------------
 
-def count_records(records):
-    """
-    Count records.
-    """
+def validate_return_fields(
+    return_fields
+):
 
-    return len(records)
+    if not isinstance(
+        return_fields,
+        list
+    ):
+
+        raise ValueError(
+            "return_fields must be a list."
+        )
+
+    for field in return_fields:
+
+        validate_queryable_field(
+            field
+        )
 
 
-def list_values(records, field):
-    """
-    Return unique values for a field while preserving
-    their original source order.
-    """
+def project_records(
+    records,
+    return_fields
+):
 
-    validate_field(field)
-
-    values = []
+    projected = []
 
     for record in records:
 
+        projected_record = {}
+
+        for field in return_fields:
+
+            projected_record[field] = (
+                record.get(field)
+            )
+
+        projected.append(
+            projected_record
+        )
+
+    return projected
+
+
+# --------------------------------------------------
+# Distinct handling
+# --------------------------------------------------
+
+def make_distinct_key(
+    record,
+    return_fields
+):
+    """
+    Build a hashable key from requested output fields.
+    """
+
+    key = []
+
+    for field in return_fields:
+
         value = record.get(field)
 
-        if value is None:
-            continue
+        if isinstance(value, str):
 
-        if value not in values:
-            values.append(value)
+            value = normalize_string(
+                value
+            )
 
-    return values
+        key.append(value)
+
+    return tuple(key)
 
 
-def group_records(records, field):
+def apply_distinct(
+    records,
+    return_fields
+):
     """
-    Group records by a particular field.
+    Remove duplicate result rows based on return_fields.
 
     Example:
 
-    group by domain
+    return_fields = ["domain"]
+
+    reduces 28 test records to the six unique domains.
     """
 
-    validate_field(field)
+    if not return_fields:
 
-    groups = {}
+        raise ValueError(
+            "distinct=true requires at least "
+            "one return field."
+        )
+
+    unique_records = []
+
+    seen = set()
 
     for record in records:
 
-        value = record.get(field)
-
-        if value not in groups:
-            groups[value] = []
-
-        groups[value].append(record)
-
-    return groups
-
-
-def lookup_record(records, field, value):
-    """
-    Find records matching one particular field/value pair.
-    """
-
-    validate_field(field)
-
-    return [
-        record
-        for record in records
-        if values_match(
-            record.get(field),
-            value
+        key = make_distinct_key(
+            record,
+            return_fields
         )
-    ]
+
+        if key in seen:
+            continue
+
+        seen.add(key)
+
+        unique_records.append(
+            record
+        )
+
+    return unique_records
 
 
-def sort_records(records, field, descending=False):
-    """
-    Sort records by a field.
+# --------------------------------------------------
+# Sorting
+# --------------------------------------------------
 
-    Records with missing values are placed at the end.
-    """
+def sort_records(
+    records,
+    sort_config
+):
 
-    validate_field(field)
+    if not sort_config:
+        return records.copy()
+
+    if not isinstance(
+        sort_config,
+        dict
+    ):
+
+        raise ValueError(
+            "sort must be a dictionary or null."
+        )
+
+    field = sort_config.get(
+        "field"
+    )
+
+    direction = sort_config.get(
+        "direction",
+        "asc"
+    )
+
+    validate_queryable_field(
+        field
+    )
+
+    if direction not in {
+        "asc",
+        "desc",
+    }:
+
+        raise ValueError(
+            "sort direction must be "
+            "'asc' or 'desc'."
+        )
 
     records_with_values = [
         record
@@ -249,10 +624,24 @@ def sort_records(records, field, descending=False):
         if record.get(field) is None
     ]
 
+    def sort_key(record):
+
+        value = record[field]
+
+        if isinstance(value, str):
+
+            return normalize_string(
+                value
+            )
+
+        return value
+
     sorted_records = sorted(
         records_with_values,
-        key=lambda record: record[field],
-        reverse=descending
+        key=sort_key,
+        reverse=(
+            direction == "desc"
+        )
     )
 
     return (
@@ -262,354 +651,534 @@ def sort_records(records, field, descending=False):
 
 
 # --------------------------------------------------
-# Generic query engine
+# Limit
+# --------------------------------------------------
+
+def apply_limit(
+    records,
+    limit
+):
+
+    if limit is None:
+        return records
+
+    if (
+        not isinstance(limit, int)
+        or isinstance(limit, bool)
+        or limit <= 0
+    ):
+
+        raise ValueError(
+            "limit must be a positive integer "
+            "or null."
+        )
+
+    return records[:limit]
+
+
+# --------------------------------------------------
+# Main query executor
 # --------------------------------------------------
 
 def execute_catalog_query(query):
     """
-    Execute a structured query against the Explore Tests catalog.
+    Execute a structured query.
 
-    Supported operations:
+    Expected format:
 
-    count
-    list
+    {
+        "filters": [],
+        "return_fields": ["test_name"],
+        "include_count": False,
+        "distinct": False,
+        "sort": None,
+        "limit": None
+    }
+
+    Processing order:
+
     filter
-    group
-    lookup
+        ↓
+    distinct
+        ↓
+    count
+        ↓
     sort
+        ↓
+    limit
+        ↓
+    projection
     """
 
-    operation = query.get("operation")
+    if not isinstance(query, dict):
 
-    if operation not in ALLOWED_OPERATIONS:
         raise ValueError(
-            f"Unsupported catalog operation: {operation}"
+            "Query must be a dictionary."
         )
 
-    # Start with the entire catalog
-    records = tests.copy()
+    filters = query.get(
+        "filters",
+        []
+    )
 
-    # Optional filters may be used with several operations
-    filters = query.get("filters", {})
+    return_fields = query.get(
+        "return_fields",
+        []
+    )
 
-    records = apply_filters(
-        records,
+    include_count = query.get(
+        "include_count",
+        False
+    )
+
+    distinct = query.get(
+        "distinct",
+        False
+    )
+
+    sort_config = query.get(
+        "sort"
+    )
+
+    limit = query.get(
+        "limit"
+    )
+
+    # --------------------------------------------------
+    # Validation
+    # --------------------------------------------------
+
+    if not isinstance(
+        include_count,
+        bool
+    ):
+
+        raise ValueError(
+            "include_count must be true or false."
+        )
+
+    if not isinstance(
+        distinct,
+        bool
+    ):
+
+        raise ValueError(
+            "distinct must be true or false."
+        )
+
+    validate_return_fields(
+        return_fields
+    )
+
+    # --------------------------------------------------
+    # Filter
+    # --------------------------------------------------
+
+    filtered_records = apply_filters(
+        tests,
         filters
     )
 
     # --------------------------------------------------
-    # COUNT
-    #
-    # Example:
-    # {"operation": "count"}
-    #
-    # Example with filter:
-    # {
-    #     "operation": "count",
-    #     "filters": {
-    #         "domain": "Executive Function"
-    #     }
-    # }
+    # Distinct
     # --------------------------------------------------
 
-    if operation == "count":
+    if distinct:
 
-        return {
-            "operation": "count",
-            "count": count_records(records),
-            "records": records,
-        }
-
-    # --------------------------------------------------
-    # LIST
-    #
-    # Example:
-    # {
-    #     "operation": "list",
-    #     "field": "domain"
-    # }
-    # --------------------------------------------------
-
-    if operation == "list":
-
-        field = query.get("field")
-
-        validate_field(field)
-
-        values = list_values(
-            records,
-            field
+        result_records = apply_distinct(
+            filtered_records,
+            return_fields
         )
 
-        return {
-            "operation": "list",
-            "field": field,
-            "values": values,
-            "records": records,
-        }
+    else:
 
-    # --------------------------------------------------
-    # FILTER
-    #
-    # Example:
-    # {
-    #     "operation": "filter",
-    #     "filters": {
-    #         "domain": "Executive Function",
-    #         "duration_minutes": 5
-    #     }
-    # }
-    # --------------------------------------------------
-
-    if operation == "filter":
-
-        return {
-            "operation": "filter",
-            "records": records,
-        }
-
-    # --------------------------------------------------
-    # GROUP
-    #
-    # Example:
-    # {
-    #     "operation": "group",
-    #     "field": "domain"
-    # }
-    # --------------------------------------------------
-
-    if operation == "group":
-
-        field = query.get("field")
-
-        validate_field(field)
-
-        groups = group_records(
-            records,
-            field
+        result_records = (
+            filtered_records
         )
 
-        return {
-            "operation": "group",
-            "field": field,
-            "groups": groups,
-            "records": records,
-        }
-
     # --------------------------------------------------
-    # LOOKUP
+    # Count
     #
-    # Example:
-    # {
-    #     "operation": "lookup",
-    #     "field": "test_name",
-    #     "value": "Penn N-Back Test"
-    # }
+    # Count occurs after distinct but before limit.
     # --------------------------------------------------
 
-    if operation == "lookup":
-
-        field = query.get("field")
-        value = query.get("value")
-
-        validate_field(field)
-
-        matches = lookup_record(
-            records,
-            field,
-            value
-        )
-
-        return {
-            "operation": "lookup",
-            "field": field,
-            "value": value,
-            "records": matches,
-        }
+    matching_count = len(
+        result_records
+    )
 
     # --------------------------------------------------
-    # SORT
-    #
-    # Example:
-    # {
-    #     "operation": "sort",
-    #     "field": "duration_minutes",
-    #     "descending": True
-    # }
+    # Sort
     # --------------------------------------------------
 
-    if operation == "sort":
+    sorted_records = sort_records(
+        result_records,
+        sort_config
+    )
 
-        field = query.get("field")
+    # --------------------------------------------------
+    # Limit
+    # --------------------------------------------------
 
-        validate_field(field)
+    final_records = apply_limit(
+        sorted_records,
+        limit
+    )
 
-        descending = query.get(
-            "descending",
-            False
+    # --------------------------------------------------
+    # Projection
+    # --------------------------------------------------
+
+    projected_records = (
+        project_records(
+            final_records,
+            return_fields
         )
+        if return_fields
+        else []
+    )
 
-        sorted_results = sort_records(
-            records,
-            field,
-            descending=descending
-        )
-
-        return {
-            "operation": "sort",
-            "field": field,
-            "descending": descending,
-            "records": sorted_results,
-        }
+    return {
+        "count": (
+            matching_count
+            if include_count
+            else None
+        ),
+        "records": final_records,
+        "projected_records": projected_records,
+        "return_fields": return_fields,
+        "filters": filters,
+        "distinct": distinct,
+        "sort": sort_config,
+        "limit": limit,
+    }
 
 
 # --------------------------------------------------
-# Source formatting
+# Source metadata
 # --------------------------------------------------
 
-def get_source_metadata(records):
-    """
-    Return source document and page information
-    for records used in an answer.
-    """
+def get_source_metadata(
+    records
+):
 
     if not records:
-        return None
+        return []
 
     sources = {}
 
     for record in records:
 
-        source = record["source"]
-        page = record["page"]
+        source = record[
+            "source"
+        ]
+
+        page = record[
+            "page"
+        ]
 
         if source not in sources:
+
             sources[source] = set()
 
-        sources[source].add(page)
+        sources[source].add(
+            page
+        )
 
     formatted_sources = []
 
     for source, pages in sources.items():
 
-        pages = sorted(pages)
-
         formatted_sources.append({
             "source": source,
-            "pages": pages,
+            "pages": sorted(pages),
         })
 
     return formatted_sources
 
 
 # --------------------------------------------------
-# Test the query engine
+# Tests
 # --------------------------------------------------
 
 if __name__ == "__main__":
 
-    print("\nTEST 1 - Count all tests")
+    TEST_QUERIES = [
 
-    query = {
-        "operation": "count"
-    }
+        {
+            "name": "Count all tests",
+            "query": {
+                "filters": [],
+                "return_fields": [],
+                "include_count": True,
+                "distinct": False,
+                "sort": None,
+                "limit": None,
+            },
+        },
 
-    result = execute_catalog_query(query)
+        {
+            "name": "List unique domains",
+            "query": {
+                "filters": [],
+                "return_fields": [
+                    "domain",
+                ],
+                "include_count": True,
+                "distinct": True,
+                "sort": None,
+                "limit": None,
+            },
+        },
 
-    print(result["count"])
+        {
+            "name": "Social Cognition tests",
+            "query": {
+                "filters": [
+                    {
+                        "field": "domain",
+                        "operator": "equals",
+                        "value": "Social Cognition",
+                    }
+                ],
+                "return_fields": [
+                    "test_name",
+                ],
+                "include_count": True,
+                "distinct": False,
+                "sort": None,
+                "limit": None,
+            },
+        },
+
+        {
+            "name": "Working Memory tests",
+            "query": {
+                "filters": [
+                    {
+                        "field": "subdomain",
+                        "operator": "equals",
+                        "value": "Working Memory",
+                    }
+                ],
+                "return_fields": [
+                    "test_name",
+                    "duration_minutes",
+                ],
+                "include_count": True,
+                "distinct": False,
+                "sort": None,
+                "limit": None,
+            },
+        },
+
+        {
+            "name": "Tests longer than 5 minutes",
+            "query": {
+                "filters": [
+                    {
+                        "field": "duration_minutes",
+                        "operator": "greater_than",
+                        "value": 5,
+                    }
+                ],
+                "return_fields": [
+                    "test_name",
+                    "duration_minutes",
+                ],
+                "include_count": True,
+                "distinct": False,
+                "sort": {
+                    "field": "duration_minutes",
+                    "direction": "desc",
+                },
+                "limit": None,
+            },
+        },
+
+        {
+            "name": "Tests shorter than 3 minutes",
+            "query": {
+                "filters": [
+                    {
+                        "field": "duration_minutes",
+                        "operator": "less_than",
+                        "value": 3,
+                    }
+                ],
+                "return_fields": [
+                    "test_name",
+                    "duration_minutes",
+                ],
+                "include_count": True,
+                "distinct": False,
+                "sort": {
+                    "field": "duration_minutes",
+                    "direction": "asc",
+                },
+                "limit": None,
+            },
+        },
+
+        {
+            "name": (
+                "Executive Function tests "
+                "at least 5 minutes"
+            ),
+            "query": {
+                "filters": [
+                    {
+                        "field": "domain",
+                        "operator": "equals",
+                        "value": "Executive Function",
+                    },
+                    {
+                        "field": "duration_minutes",
+                        "operator": "greater_than_or_equal",
+                        "value": 5,
+                    },
+                ],
+                "return_fields": [
+                    "test_name",
+                    "duration_minutes",
+                ],
+                "include_count": True,
+                "distinct": False,
+                "sort": {
+                    "field": "duration_minutes",
+                    "direction": "desc",
+                },
+                "limit": None,
+            },
+        },
+
+        {
+            "name": "Tests without listed duration",
+            "query": {
+                "filters": [
+                    {
+                        "field": "duration_minutes",
+                        "operator": "is_null",
+                        "value": None,
+                    }
+                ],
+                "return_fields": [
+                    "test_name",
+                ],
+                "include_count": True,
+                "distinct": False,
+                "sort": None,
+                "limit": None,
+            },
+        },
+
+        {
+            "name": "Three longest listed tests",
+            "query": {
+                "filters": [
+                    {
+                        "field": "duration_minutes",
+                        "operator": "is_not_null",
+                        "value": None,
+                    }
+                ],
+                "return_fields": [
+                    "test_name",
+                    "duration_minutes",
+                ],
+                "include_count": False,
+                "distinct": False,
+                "sort": {
+                    "field": "duration_minutes",
+                    "direction": "desc",
+                },
+                "limit": 3,
+            },
+        },
+
+        {
+            "name": "Tests longer than 100 minutes",
+            "query": {
+                "filters": [
+                    {
+                        "field": "duration_minutes",
+                        "operator": "greater_than",
+                        "value": 100,
+                    }
+                ],
+                "return_fields": [
+                    "test_name",
+                ],
+                "include_count": True,
+                "distinct": False,
+                "sort": None,
+                "limit": None,
+            },
+        },
+
+        {
+            "name": "Penn N-Back metadata",
+            "query": {
+                "filters": [
+                    {
+                        "field": "test_name",
+                        "operator": "equals",
+                        "value": "Penn N-Back Test",
+                    }
+                ],
+                "return_fields": [
+                    "test_name",
+                    "domain",
+                    "subdomain",
+                    "duration_minutes",
+                ],
+                "include_count": False,
+                "distinct": False,
+                "sort": None,
+                "limit": None,
+            },
+        },
+    ]
 
 
-    print("\nTEST 2 - List domains")
+    for test_case in TEST_QUERIES:
 
-    query = {
-        "operation": "list",
-        "field": "domain"
-    }
-
-    result = execute_catalog_query(query)
-
-    for domain in result["values"]:
-        print(f"- {domain}")
-
-
-    print("\nTEST 3 - Executive Function tests")
-
-    query = {
-        "operation": "filter",
-        "filters": {
-            "domain": "Executive Function"
-        }
-    }
-
-    result = execute_catalog_query(query)
-
-    for test in result["records"]:
         print(
-            f"- {test['test_name']}"
+            "\n"
+            + "=" * 80
         )
 
-
-    print(
-        "\nTEST 4 - Executive Function "
-        "tests lasting 5 minutes"
-    )
-
-    query = {
-        "operation": "filter",
-        "filters": {
-            "domain": "Executive Function",
-            "duration_minutes": 5
-        }
-    }
-
-    result = execute_catalog_query(query)
-
-    for test in result["records"]:
         print(
-            f"- {test['test_name']}"
+            f"TEST: {test_case['name']}"
         )
 
-
-    print("\nTEST 5 - Count Social Cognition tests")
-
-    query = {
-        "operation": "count",
-        "filters": {
-            "domain": "Social Cognition"
-        }
-    }
-
-    result = execute_catalog_query(query)
-
-    print(result["count"])
-
-
-    print("\nTEST 6 - Lookup Penn N-Back Test")
-
-    query = {
-        "operation": "lookup",
-        "field": "test_name",
-        "value": "Penn N-Back Test"
-    }
-
-    result = execute_catalog_query(query)
-
-    for test in result["records"]:
-        print(test)
-
-
-    print("\nTEST 7 - Sort tests by duration")
-
-    query = {
-        "operation": "sort",
-        "field": "duration_minutes",
-        "descending": True
-    }
-
-    result = execute_catalog_query(query)
-
-    for test in result["records"]:
         print(
-            f"{test['test_name']}: "
-            f"{test['duration_minutes']}"
+            "=" * 80
         )
+
+        result = execute_catalog_query(
+            test_case["query"]
+        )
+
+        print(
+            f"Count: {result['count']}"
+        )
+
+        print(
+            "Projected records:"
+        )
+
+        if not result[
+            "projected_records"
+        ]:
+
+            print(
+                "(none)"
+            )
+
+        for record in result[
+            "projected_records"
+        ]:
+
+            print(
+                record
+            )
