@@ -29,3 +29,9 @@ documents/*
 
 # Logs
 *.log
+
+# Generated RAG data
+processed_chunks.json
+
+# Generated embeddings
+embeddings.npy

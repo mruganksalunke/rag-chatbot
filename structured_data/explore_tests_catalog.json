@@ -1,0 +1,226 @@
+[
+  {
+    "domain": "Executive Function",
+    "subdomain": "Abstraction / Mental Flexibility; Working Memory",
+    "test_name": "Abstraction Inhibition and Memory Test",
+    "duration_minutes": 10,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 1
+  },
+  {
+    "domain": "Executive Function",
+    "subdomain": "Sustained Attention",
+    "test_name": "Penn Continuous Performance Test",
+    "duration_minutes": 5,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 1
+  },
+  {
+    "domain": "Executive Function",
+    "subdomain": "Response Inhibition",
+    "test_name": "Go/No-Go Test",
+    "duration_minutes": 5,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 1
+  },
+  {
+    "domain": "Executive Function",
+    "subdomain": "Working Memory",
+    "test_name": "Penn N-Back Test",
+    "duration_minutes": 10,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 1
+  },
+  {
+    "domain": "Executive Function",
+    "subdomain": "Processing Speed",
+    "test_name": "Digit-Symbol Substitution Test",
+    "duration_minutes": null,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 1
+  },
+  {
+    "domain": "Executive Function",
+    "subdomain": "Vigilant Attention",
+    "test_name": "Psychomotor Vigilance Test",
+    "duration_minutes": null,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 1
+  },
+  {
+    "domain": "Executive Function",
+    "subdomain": "Visuomotor Set-Shifting",
+    "test_name": "Penn Trailmaking Test B",
+    "duration_minutes": null,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 1
+  },
+  {
+    "domain": "Executive Function",
+    "subdomain": "Interference",
+    "test_name": "Stroop Test",
+    "duration_minutes": null,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 1
+  },
+  {
+    "domain": "Episodic Memory",
+    "subdomain": "Word Memory",
+    "test_name": "Penn Word Memory Test",
+    "duration_minutes": 3.5,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 1
+  },
+  {
+    "domain": "Episodic Memory",
+    "subdomain": "Face Memory",
+    "test_name": "Penn Face Memory Test",
+    "duration_minutes": 3.5,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 1
+  },
+  {
+    "domain": "Episodic Memory",
+    "subdomain": "Spatial Memory",
+    "test_name": "Visual Object Learning Test",
+    "duration_minutes": 3,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 1
+  },
+  {
+    "domain": "Episodic Memory",
+    "subdomain": "Incidental Memory",
+    "test_name": "Digit Symbol Recall Test",
+    "duration_minutes": 1.5,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 1
+  },
+  {
+    "domain": "Episodic Memory",
+    "subdomain": "Verbal Learning",
+    "test_name": "Penn List Learning Test",
+    "duration_minutes": null,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Complex Cognition",
+    "subdomain": "Abstraction / Mental Flexibility",
+    "test_name": "Penn Conditional Exclusion Test",
+    "duration_minutes": null,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Complex Cognition",
+    "subdomain": "Verbal Reasoning",
+    "test_name": "Penn Verbal Reasoning Test",
+    "duration_minutes": 3,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Complex Cognition",
+    "subdomain": "Nonverbal Reasoning",
+    "test_name": "Penn Matrix Analysis Test",
+    "duration_minutes": 5,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Complex Cognition",
+    "subdomain": "Visuospatial Processing and Orientation",
+    "test_name": "Penn Line Orientation Test",
+    "duration_minutes": 5,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Complex Cognition",
+    "subdomain": "Premorbid Intelligence",
+    "test_name": "Penn Reading Assessment",
+    "duration_minutes": null,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Social Cognition",
+    "subdomain": "Emotion Recognition",
+    "test_name": "Penn Emotion Recognition Test",
+    "duration_minutes": 4,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Social Cognition",
+    "subdomain": "Emotion Differentiation",
+    "test_name": "Penn Emotion Differentiation Test",
+    "duration_minutes": 3,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Social Cognition",
+    "subdomain": "Age Differentiation",
+    "test_name": "Penn Age Differentiation Test",
+    "duration_minutes": 3,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Reward Processing",
+    "subdomain": "Delay Discounting",
+    "test_name": "Delay Discounting Test",
+    "duration_minutes": 3,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Reward Processing",
+    "subdomain": "Effort Discounting",
+    "test_name": "Effort Discounting Test",
+    "duration_minutes": 6,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Reward Processing",
+    "subdomain": "Risk Discounting",
+    "test_name": "Risk Discounting Test",
+    "duration_minutes": 3,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Reward Processing",
+    "subdomain": "Risk Taking",
+    "test_name": "Automatic Balloon Analogue Risk Test",
+    "duration_minutes": null,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Sensorimotor Speed",
+    "subdomain": "Processing Speed",
+    "test_name": "Motor Praxis Test",
+    "duration_minutes": 2,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 2
+  },
+  {
+    "domain": "Sensorimotor Speed",
+    "subdomain": "Motor Speed",
+    "test_name": "Finger Tapping Test",
+    "duration_minutes": 2.5,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 3
+  },
+  {
+    "domain": "Sensorimotor Speed",
+    "subdomain": "Visuomotor Processing Speed",
+    "test_name": "Penn Trailmaking Test A",
+    "duration_minutes": null,
+    "source": "Explore_Tests_Content.pdf",
+    "page": 3
+  }
+]

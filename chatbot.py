@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 from search import search, expand_with_neighbors
-
+from catalog_answer import answer_catalog_question
 
 # --------------------------------------------------
 # Configuration
@@ -424,10 +424,13 @@ answer the user's question.
 
 
 def answer_question(question):
-    """
-    Complete RAG pipeline:
-    retrieve evidence -> generate grounded answer.
-    """
+
+    catalog_answer = answer_catalog_question(
+        question
+    )
+
+    if catalog_answer is not None:
+        return catalog_answer
 
     results = retrieve_evidence(question)
 
@@ -435,7 +438,6 @@ def answer_question(question):
         question,
         results
     )
-
 
 # --------------------------------------------------
 # Interactive chatbot
