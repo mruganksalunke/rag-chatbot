@@ -19,7 +19,7 @@ from catalog_answer import (
 from chatbot import (
     REFUSAL_TEXT,
     evidence_explicitly_supports_answer,
-    generate_answer,
+    generate_verified_answer,
     get_page_display,
     retrieve_evidence,
 )
@@ -251,7 +251,7 @@ TEST_CASES = [
         ),
         "structured",
         required=[
-            ["3"],
+            ["3", "three"],
             [
                 "greater than 5 minutes",
                 "more than 5 minutes",
@@ -620,7 +620,12 @@ TEST_CASES = [
         required=[
             ["command", "⌘"],
             ["ctrl", "control"],
-            ["period"],
+            [
+                "period",
+                "⌘ + .",
+                "ctrl + .",
+                "control + .",
+            ],
             [
                 "not scored",
                 "wont be scored",
@@ -686,17 +691,12 @@ TEST_CASES = [
         "R04",
         "RAG / Resume",
         (
-            "If I close the browser during a test, "
-            "can I continue later?"
+            "If I close the browser during "
+            "a test, can I continue later?"
         ),
         "rag",
         required=[
-            [
-                "resume",
-                "continue",
-                "reopen",
-                "open the same",
-            ],
+            ["resume", "continue"],
             [
                 "left off",
                 "where you left off",
@@ -764,6 +764,11 @@ TEST_CASES = [
         required=[
             ["ticket"],
             ["PennCNB"],
+        ],
+        forbidden=[
+            "exact message",
+            "message shown on screen",
+            "exact message shown on screen",
         ],
         expected_sources=[
             "Administrator_Manual.pdf",
@@ -1153,15 +1158,20 @@ def run_pipeline(question):
 
                 return payload
 
-        payload[
-            "answer"
-        ] = generate_answer(
+        (
+            verified_answer,
+            _verification_trace,
+        ) = generate_verified_answer(
             question,
             evidence,
             require_explicit_entity_value=(
                 missing_value
             ),
         )
+
+        payload[
+            "answer"
+        ] = verified_answer
 
         return payload
 
@@ -1181,12 +1191,17 @@ def run_pipeline(question):
         "evidence"
     ] = evidence
 
-    payload[
-        "answer"
-    ] = generate_answer(
+    (
+        verified_answer,
+        _verification_trace,
+    ) = generate_verified_answer(
         question,
         evidence,
     )
+
+    payload[
+        "answer"
+    ] = verified_answer
 
     return payload
 

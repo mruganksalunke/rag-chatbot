@@ -8,22 +8,33 @@ from search import (
     expand_with_neighbors,
 )
 
+from catalog import tests
+
 from catalog_answer import (
     get_catalog_attempt,
 )
 
+from context_resolver import (
+    contains_context_reference,
+    resolve_question,
+)
 
-# --------------------------------------------------
-# Configuration
-# --------------------------------------------------
+from session_state import (
+    SessionState,
+)
+
 
 RETRIEVAL_TOP_K = 10
-RERANK_TOP_K = 3
+RERANK_TOP_K = 4
 NEIGHBOR_WINDOW = 2
 
 CHAT_MODEL = "gpt-6-luna"
 
 DEBUG = False
+
+# One bounded repair attempt keeps the verifier useful without
+# creating an open-ended generation loop.
+MAX_RAG_REPAIR_ATTEMPTS = 1
 
 
 REFUSAL_TEXT = (
@@ -32,9 +43,11 @@ REFUSAL_TEXT = (
 )
 
 
-# --------------------------------------------------
-# Setup
-# --------------------------------------------------
+CLARIFICATION_TEXT = (
+    "I’m not sure which earlier test or test set you mean. "
+    "Please name the test or tests you’re referring to."
+)
+
 
 load_dotenv()
 
@@ -43,31 +56,26 @@ api_key = os.getenv(
 )
 
 if not api_key:
-
     raise ValueError(
         "OPENAI_API_KEY was not found in .env"
     )
-
 
 client = OpenAI(
     api_key=api_key
 )
 
 
-# --------------------------------------------------
-# Helper functions
-# --------------------------------------------------
+TEST_NAMES = [
+    row["test_name"]
+    for row in tests
+]
+
 
 def get_page_display(result):
-    """
-    Return a human-readable page or page range.
-    """
-
     if (
         result["page_start"]
         == result["page_end"]
     ):
-
         return str(
             result["page_start"]
         )
@@ -79,10 +87,6 @@ def get_page_display(result):
 
 
 def get_score_display(result):
-    """
-    Human-readable retrieval score information.
-    """
-
     similarity = result.get(
         "similarity"
     )
@@ -93,11 +97,10 @@ def get_score_display(result):
 
     retrieval_sources = result.get(
         "retrieval_sources",
-        []
+        [],
     )
 
     if hybrid_score is not None:
-
         sources = (
             "+".join(
                 retrieval_sources
@@ -112,7 +115,6 @@ def get_score_display(result):
         )
 
     if similarity is not None:
-
         return (
             f"semantic={similarity:.4f}"
         )
@@ -120,23 +122,87 @@ def get_score_display(result):
     return "neighbor"
 
 
-# --------------------------------------------------
-# Format evidence for generator
-# --------------------------------------------------
+def detect_test_names(text):
+    """
+    Detect canonical test names explicitly mentioned in text.
+    Used only to maintain conversational entity state.
+    """
+
+    if not text:
+        return []
+
+    lower_text = text.lower()
+
+    found = []
+
+    for name in TEST_NAMES:
+        if name.lower() in lower_text:
+            found.append(name)
+
+    return found
+
+
+def get_result_test_names(
+    catalog_attempt
+):
+    """
+    Extract the test result set represented by a structured
+    query without treating representative distinct metadata rows
+    as a test result set.
+    """
+
+    result = catalog_attempt.get(
+        "result"
+    )
+
+    if not result:
+        return []
+
+    return_fields = result.get(
+        "return_fields",
+        [],
+    )
+
+    distinct = result.get(
+        "distinct",
+        False,
+    )
+
+    if (
+        distinct
+        and return_fields
+        and "test_name" not in return_fields
+    ):
+        return []
+
+    names = []
+
+    for record in result.get(
+        "records",
+        [],
+    ):
+        name = record.get(
+            "test_name"
+        )
+
+        if (
+            name
+            and name not in names
+        ):
+            names.append(name)
+
+    return names
+
 
 def format_context(results):
-
     context_blocks = []
 
     for i, result in enumerate(
         results,
-        start=1
+        start=1,
     ):
-
         page_display = (
-            get_page_display(
-                result
-            )
+            get_page_display(result)
         )
 
         block = (
@@ -157,12 +223,7 @@ def format_context(results):
     )
 
 
-# --------------------------------------------------
-# Debug output
-# --------------------------------------------------
-
 def print_candidates(results):
-
     if not DEBUG:
         return
 
@@ -172,19 +233,14 @@ def print_candidates(results):
 
     for rank, result in enumerate(
         results,
-        start=1
+        start=1,
     ):
-
         page_display = (
-            get_page_display(
-                result
-            )
+            get_page_display(result)
         )
 
         score_display = (
-            get_score_display(
-                result
-            )
+            get_score_display(result)
         )
 
         print(
@@ -197,7 +253,6 @@ def print_candidates(results):
 
 
 def print_reranked_results(results):
-
     if not DEBUG:
         return
 
@@ -207,19 +262,14 @@ def print_reranked_results(results):
 
     for rank, result in enumerate(
         results,
-        start=1
+        start=1,
     ):
-
         page_display = (
-            get_page_display(
-                result
-            )
+            get_page_display(result)
         )
 
         score_display = (
-            get_score_display(
-                result
-            )
+            get_score_display(result)
         )
 
         print(
@@ -235,27 +285,19 @@ def print_reranked_results(results):
         )
 
 
-# --------------------------------------------------
-# Reranking
-# --------------------------------------------------
-
 def rerank_results(
     question,
     results,
-    top_k=3
+    top_k=3,
 ):
-
     candidates = []
 
     for i, result in enumerate(
         results,
-        start=1
+        start=1,
     ):
-
         page_display = (
-            get_page_display(
-                result
-            )
+            get_page_display(result)
         )
 
         candidate = (
@@ -328,12 +370,29 @@ RANKING RULES:
    something, rank highly only passages that explicitly establish
    that requested relationship.
 
-   Do not treat support, configuration, account assignment,
-   administration, or related activities as equivalent evidence
-   for ownership, leadership, or operational responsibility.
-
 10. Prefer a passage containing the actual answer over one that
     merely contains a matching heading or related terminology.
+
+11. PROCESS-STAGE FIDELITY:
+
+    Distinguish the exact stage or action the user asks about.
+    For example:
+    - save / store is not the same as upload
+    - upload is not the same as download
+    - register is not the same as administer
+    - administer is not the same as score
+    - score is not the same as interpret
+
+    If the user asks how data are saved or stored, prioritize a
+    passage that directly states where or how the data are stored.
+    A later upload procedure may be complementary, but it must not
+    outrank the direct storage statement merely because it has more
+    procedural detail.
+
+12. Preserve explicit conditions attached to the requested fact.
+    For example, a statement about storage during offline use on a
+    local laptop should be ranked as conditional evidence, not as a
+    universal statement about all PennCNB administration.
 
 Return ONLY the candidate numbers, ordered from most relevant
 to least relevant.
@@ -359,59 +418,40 @@ Example:
     for item in ranking_text.split(
         ","
     ):
-
         item = item.strip()
 
         if not item.isdigit():
             continue
 
-        index = (
-            int(item) - 1
-        )
+        index = int(item) - 1
 
         if (
             0 <= index < len(results)
             and index not in ranked_indices
         ):
-
             ranked_indices.append(
                 index
             )
 
-    # Fallback: preserve original order for any missing slots.
-    if len(
-        ranked_indices
-    ) < top_k:
-
+    if len(ranked_indices) < top_k:
         for index in range(
             len(results)
         ):
-
             if index not in ranked_indices:
-
                 ranked_indices.append(
                     index
                 )
 
-            if len(
-                ranked_indices
-            ) >= top_k:
+            if len(ranked_indices) >= top_k:
                 break
 
     return [
         results[index]
-        for index in ranked_indices[
-            :top_k
-        ]
+        for index in ranked_indices[:top_k]
     ]
 
 
-# --------------------------------------------------
-# Retrieve + expand + rerank
-# --------------------------------------------------
-
 def retrieve_evidence(question):
-
     initial_results = search(
         question,
         top_k=RETRIEVAL_TOP_K,
@@ -420,7 +460,9 @@ def retrieve_evidence(question):
     expanded_results = (
         expand_with_neighbors(
             initial_results,
-            neighbor_window=NEIGHBOR_WINDOW,
+            neighbor_window=(
+                NEIGHBOR_WINDOW
+            ),
         )
     )
 
@@ -442,10 +484,6 @@ def retrieve_evidence(question):
 
     return reranked_results
 
-
-# --------------------------------------------------
-# Answer generation
-# --------------------------------------------------
 
 ANSWER_INSTRUCTIONS = """
 You are the PennCNB Knowledge Assistant.
@@ -477,9 +515,6 @@ Rules:
 
 7. If the user asks HOW to perform an action and a source
    contains procedural instructions, provide those instructions.
-
-   Do not substitute reasons, eligibility criteria, background
-   information, or general discussion for the requested procedure.
 
 8. When multiple retrieved passages directly answer the question
    and provide complementary details, combine those details into
@@ -515,20 +550,6 @@ Rules:
     Copy the document name EXACTLY as it appears in the retrieved
     source metadata.
 
-    Do not shorten, rename, prettify, or reformat document names.
-
-    Example:
-
-    Administrator_Manual.pdf
-
-    must remain:
-
-    Administrator_Manual.pdf
-
-    and must NOT become:
-
-    Administrator Manual
-
 16. RELATIONSHIP FIDELITY:
 
     When the user's question asks about a specific relationship
@@ -538,19 +559,101 @@ Rules:
 
     Do not infer one relationship from another.
 
-    Providing support does not prove ownership or leadership.
-    Assigning administrator IDs does not prove who runs PennCNB.
-    Configuring equipment does not prove who operates PennCNB.
-
-    If the retrieved sources only provide related but different
-    roles, use the standard refusal.
-
 17. Do not infer values from table layout, neighboring rows,
     nearby numbers, headings, or apparent column alignment unless
     the source text explicitly connects the requested entity with
     the requested value.
 
-18. Answer directly and concisely.
+18. Conversation history is never factual evidence. If a
+    conversational reference was resolved before retrieval, use
+    the resolved entity names only to understand the question.
+    Facts must still come from the provided PennCNB sources.
+
+19. GRANULARITY FIDELITY:
+
+    Preserve the level of the action or object named in the
+    user's question.
+
+    Distinguish among:
+    - battery
+    - session
+    - test/task
+    - trial
+
+    Evidence that a battery or session can be reopened or resumed
+    at the next task does NOT prove that an individual test can be
+    paused in the middle and resumed later.
+
+    Do not convert:
+        "resume the battery/session"
+    into:
+        "pause or resume an individual test"
+
+    If the exact level asked about is not directly supported,
+    use the standard refusal.
+
+20. CONDITION / SCOPE FIDELITY:
+
+    Preserve important conditions attached to source statements.
+
+    A procedure described specifically for local laptops,
+    offline administration, remote administration, a particular
+    interface, or another limited circumstance must not be
+    generalized to every PennCNB administration.
+
+    Example:
+    If the source says data are stored locally DURING OFFLINE
+    ADMINISTRATION ON LOCAL LAPTOPS, state that condition.
+    Do not say that all PennCNB data are always stored locally.
+
+21. ACTION / PROCESS-STAGE FIDELITY:
+
+    Answer the specific process stage requested by the user before
+    describing related upstream or downstream steps.
+
+    Distinguish among actions such as:
+    - save / store
+    - upload
+    - download
+    - register
+    - administer
+    - score
+    - interpret
+
+    Do not substitute one stage for another.
+
+    For example, if the user asks how data are saved and a source
+    says that data are stored locally during offline administration
+    on local laptops, state that storage fact first. You may then
+    explain the later upload process if it is directly supported and
+    useful.
+
+22. EXTRACTION / SENTENCE FIDELITY:
+
+    Retrieved PDF text can occasionally contain interrupted or
+    garbled sentences because of page layout, hyperlinks, tables, or
+    extraction order. Treat those passages conservatively.
+
+    Do not attach an orphaned phrase to a nearby field, list item,
+    person, or action unless the source text clearly establishes that
+    relationship. Preserve only relationships that are explicit.
+
+23. MINIMAL-SUFFICIENCY / RELEVANCE FIDELITY:
+
+    Answer the question asked, using the minimum directly supported
+    detail needed to answer it well.
+
+    Do not append related procedures, fields, requirements, or
+    troubleshooting details merely because they appear in a retrieved
+    passage. This is especially important when those extra details
+    come from interrupted or garbled PDF extraction.
+
+    Example:
+    - If the user asks who to contact for support, identify the
+      supported contact method/team. Do not automatically append
+      support-ticket fields unless the user asks what to include.
+
+24. Answer directly and concisely.
 """
 
 
@@ -584,17 +687,8 @@ entity-value relationship, use the standard refusal.
 
 def evidence_explicitly_supports_answer(
     question,
-    results
+    results,
 ):
-    """
-    Extra evidence-sufficiency gate used only when a structured
-    source had a missing requested value.
-
-    The verifier does NOT answer the question. It decides whether
-    the retrieved prose explicitly establishes the requested
-    entity-value relationship.
-    """
-
     context = format_context(
         results
     )
@@ -646,18 +740,18 @@ NO
         .upper()
     )
 
-    return decision == "YES"
+    return (
+        decision == "YES"
+    )
 
 
 def generate_answer(
     question,
     results,
     require_explicit_entity_value=False,
+    repair_feedback=None,
+    prior_answer=None,
 ):
-    """
-    Generate an answer from already-retrieved evidence.
-    """
-
     context = format_context(
         results
     )
@@ -665,10 +759,31 @@ def generate_answer(
     extra_instruction = ""
 
     if require_explicit_entity_value:
-
         extra_instruction = (
             STRICT_FALLBACK_INSTRUCTION
         )
+
+    repair_instruction = ""
+
+    if repair_feedback:
+        repair_instruction = f"""
+IMPORTANT ANSWER-REPAIR INSTRUCTION:
+
+A grounding verifier found a problem in a previous draft.
+
+PREVIOUS DRAFT:
+
+{prior_answer or ""}
+
+VERIFIER FEEDBACK:
+
+{repair_feedback}
+
+Write a corrected answer using ONLY the retrieved sources.
+Do not defend the earlier draft. Fix the identified issue directly.
+If the evidence cannot support a corrected answer, use the standard
+refusal exactly.
+"""
 
     prompt = f"""
 USER QUESTION:
@@ -676,12 +791,14 @@ USER QUESTION:
 {question}
 
 
-RETRIEVED PENNCNB SOURCES:
+RETRIEVED PENNCB SOURCES:
 
 {context}
 
 
 {extra_instruction}
+
+{repair_instruction}
 
 Using ONLY the retrieved PennCNB sources above,
 answer the user's question.
@@ -698,57 +815,210 @@ answer the user's question.
     )
 
 
-# --------------------------------------------------
-# Full answer pipeline
-# --------------------------------------------------
+def parse_verifier_response(text):
+    """
+    Parse the verifier's intentionally small text protocol.
 
-def answer_question(question):
+    Expected forms:
+        PASS\n<optional feedback>
+        REVISE\n<feedback>
+        REFUSE\n<feedback>
 
-    catalog_attempt = (
-        get_catalog_attempt(
-            question
-        )
+    Anything malformed is treated conservatively as REVISE.
+    """
+
+    raw = (
+        text or ""
+    ).strip()
+
+    if not raw:
+        return {
+            "decision": "REVISE",
+            "feedback": (
+                "Verifier returned no decision. Re-check every claim "
+                "against the retrieved evidence."
+            ),
+        }
+
+    lines = raw.splitlines()
+
+    decision = (
+        lines[0]
+        .strip()
+        .upper()
     )
 
-    # Structured answer succeeded.
-    if (
-        catalog_attempt[
-            "answer"
-        ]
-        is not None
-    ):
+    if decision not in {
+        "PASS",
+        "REVISE",
+        "REFUSE",
+    }:
+        decision = "REVISE"
+        feedback = raw
+    else:
+        feedback = "\n".join(
+            lines[1:]
+        ).strip()
 
-        return catalog_attempt[
-            "answer"
-        ]
+    return {
+        "decision": decision,
+        "feedback": feedback,
+    }
 
-    # Otherwise retrieve prose evidence.
-    results = retrieve_evidence(
-        question
+
+def verify_rag_answer(
+    question,
+    answer,
+    results,
+):
+    """
+    General semantic grounding check for prose RAG answers.
+
+    This verifier is deliberately different from the narrow
+    structured-value verifier above. It checks the completed draft
+    against the user's exact intent and the retrieved evidence.
+    """
+
+    context = format_context(
+        results
     )
 
-    require_explicit_entity_value = (
-        catalog_attempt[
-            "use_catalog"
-        ]
-        and catalog_attempt[
-            "missing_requested_value"
-        ]
+    prompt = f"""
+You are the final grounding verifier for a PennCNB knowledge
+assistant.
+
+Do NOT answer the user's question yourself.
+
+Evaluate whether the DRAFT ANSWER is fully supported by the RETRIEVED
+SOURCES and actually answers the USER QUESTION at the same semantic
+level.
+
+USER QUESTION:
+
+{question}
+
+
+DRAFT ANSWER:
+
+{answer}
+
+
+RETRIEVED SOURCES:
+
+{context}
+
+
+VERIFICATION RULES:
+
+1. Every factual claim in the draft must be directly supported by the
+   retrieved PennCNB sources. Do not use outside knowledge.
+
+2. RELATIONSHIP FIDELITY:
+   A passage about administering a PennCNB session does not establish
+   who runs, owns, leads, manages, develops, operates, or maintains
+   PennCNB. The exact relationship asked by the user must be explicit.
+
+3. GRANULARITY FIDELITY:
+   Do not treat evidence about a battery/session as evidence about an
+   individual test/task or trial unless the source explicitly does so.
+
+4. PROCESS-STAGE FIDELITY:
+   save/store, upload, download, register, administer, score, and
+   interpret are different actions. The draft must directly answer the
+   action the user asked about.
+
+5. CONDITION FIDELITY:
+   Conditions such as local-laptop use, offline administration, remote
+   administration, or a particular interface must be preserved.
+
+6. LIST / REQUIREMENT COMPLETENESS:
+   If the user asks what information, fields, requirements, or items
+   should be included/provided/submitted, and the directly relevant
+   evidence clearly enumerates multiple required items, the draft must
+   preserve all clearly stated items. Missing a clearly stated item is
+   a revision error.
+
+7. EXTRACTION FIDELITY:
+   PDF text may be garbled or interrupted. Do not allow the draft to
+   attach orphaned extraction fragments to neighboring fields or list
+   items unless that relationship is clearly stated in the source.
+
+8. MINIMAL-SUFFICIENCY / RELEVANCE FIDELITY:
+   The draft should answer the user's exact question without adding
+   unrelated or merely adjacent procedures, fields, requirements, or
+   troubleshooting details.
+
+   If the user's question is already fully answered by a simpler
+   directly supported statement, extra claims should be removed when
+   they are unnecessary, weakly related, or derived from garbled text.
+
+   Example: a question asking who to contact for support does not need
+   support-ticket field requirements unless the user asks what to
+   include in the ticket.
+
+9. A concise answer does not need to repeat every irrelevant detail.
+   Do not demand unnecessary completeness.
+
+10. If the draft is already the standard refusal, mark PASS unless the
+    retrieved sources actually contain a direct answer to the user's
+    exact question.
+
+Choose exactly one decision:
+
+PASS
+- The draft is supported, faithful, and sufficiently answers the exact
+  question.
+
+REVISE
+- The retrieved evidence can support an answer, but the draft is
+  incomplete, overbroad, misrelated, or contains a fixable unsupported
+  claim.
+
+REFUSE
+- The retrieved evidence does not directly support the exact fact,
+  relationship, granularity, or action requested by the user. A safe
+  corrected answer cannot be produced from these sources.
+
+Return exactly this format:
+
+PASS
+<brief feedback>
+
+or
+
+REVISE
+<brief, specific correction instruction>
+
+or
+
+REFUSE
+<brief reason>
+"""
+
+    response = client.responses.create(
+        model=CHAT_MODEL,
+        input=prompt,
     )
 
-    if require_explicit_entity_value:
+    return parse_verifier_response(
+        response.output_text
+    )
 
-        explicit_support = (
-            evidence_explicitly_supports_answer(
-                question,
-                results,
-            )
-        )
 
-        if not explicit_support:
-            return REFUSAL_TEXT
+def generate_verified_answer(
+    question,
+    results,
+    require_explicit_entity_value=False,
+):
+    """
+    Generate a RAG answer, verify it against the evidence, and allow
+    one bounded repair attempt.
 
-    return generate_answer(
+    Returns:
+        (final_answer, verification_trace)
+    """
+
+    draft = generate_answer(
         question,
         results,
         require_explicit_entity_value=(
@@ -756,23 +1026,358 @@ def answer_question(question):
         ),
     )
 
+    trace = {
+        "initial_answer": draft,
+        "checks": [],
+        "repair_attempted": False,
+    }
 
-# --------------------------------------------------
-# Interactive chatbot
-# --------------------------------------------------
+    first_check = verify_rag_answer(
+        question,
+        draft,
+        results,
+    )
+
+    trace[
+        "checks"
+    ].append(
+        first_check
+    )
+
+    if first_check[
+        "decision"
+    ] == "PASS":
+        trace[
+            "final_decision"
+        ] = "PASS"
+        return (
+            draft,
+            trace,
+        )
+
+    if first_check[
+        "decision"
+    ] == "REFUSE":
+        trace[
+            "final_decision"
+        ] = "REFUSE"
+        return (
+            REFUSAL_TEXT,
+            trace,
+        )
+
+    current_answer = draft
+
+    for _ in range(
+        MAX_RAG_REPAIR_ATTEMPTS
+    ):
+        trace[
+            "repair_attempted"
+        ] = True
+
+        repaired = generate_answer(
+            question,
+            results,
+            require_explicit_entity_value=(
+                require_explicit_entity_value
+            ),
+            repair_feedback=(
+                first_check[
+                    "feedback"
+                ]
+            ),
+            prior_answer=(
+                current_answer
+            ),
+        )
+
+        trace[
+            "repaired_answer"
+        ] = repaired
+
+        second_check = verify_rag_answer(
+            question,
+            repaired,
+            results,
+        )
+
+        trace[
+            "checks"
+        ].append(
+            second_check
+        )
+
+        if second_check[
+            "decision"
+        ] == "PASS":
+            trace[
+                "final_decision"
+            ] = "PASS_AFTER_REPAIR"
+            return (
+                repaired,
+                trace,
+            )
+
+        # A second REVISE is treated conservatively as insufficiently
+        # grounded rather than entering an open-ended repair loop.
+        trace[
+            "final_decision"
+        ] = "REFUSE_AFTER_REPAIR"
+
+        return (
+            REFUSAL_TEXT,
+            trace,
+        )
+
+    trace[
+        "final_decision"
+    ] = "REFUSE"
+
+    return (
+        REFUSAL_TEXT,
+        trace,
+    )
+
+
+def process_question(
+    question,
+    session_state=None,
+):
+    """
+    Full context-aware question pipeline.
+
+    Returns both the answer and a trace so the conversation
+    evaluator can inspect context resolution and routing.
+    """
+
+    resolution = {
+        "needs_context": False,
+        "can_resolve": True,
+        "resolved_question": question,
+        "scope_test_names": [],
+    }
+
+    if session_state is not None:
+        if session_state.has_history():
+            resolution = resolve_question(
+                question,
+                session_state,
+            )
+
+        elif contains_context_reference(
+            question
+        ):
+            resolution = {
+                "needs_context": True,
+                "can_resolve": False,
+                "resolved_question": question,
+                "scope_test_names": [],
+            }
+
+    if not resolution[
+        "can_resolve"
+    ]:
+        return {
+            "answer": CLARIFICATION_TEXT,
+            "route": "clarification",
+            "resolved_question": question,
+            "scope_test_names": [],
+            "result_test_names": [],
+            "context_resolution": (
+                resolution
+            ),
+            "catalog_attempt": None,
+            "evidence": [],
+            "answer_verification": None,
+        }
+
+    resolved_question = resolution[
+        "resolved_question"
+    ]
+
+    scope_test_names = resolution[
+        "scope_test_names"
+    ]
+
+    catalog_attempt = get_catalog_attempt(
+        resolved_question,
+        scope_test_names=(
+            scope_test_names
+        ),
+    )
+
+    evidence = []
+    answer_verification = None
+
+    if (
+        catalog_attempt[
+            "answer"
+        ]
+        is not None
+    ):
+        answer = catalog_attempt[
+            "answer"
+        ]
+
+        route = "structured"
+
+        result_test_names = (
+            get_result_test_names(
+                catalog_attempt
+            )
+        )
+
+    else:
+        evidence = retrieve_evidence(
+            resolved_question
+        )
+
+        require_explicit = (
+            catalog_attempt[
+                "use_catalog"
+            ]
+            and catalog_attempt[
+                "missing_requested_value"
+            ]
+        )
+
+        if require_explicit:
+            explicit_support = (
+                evidence_explicitly_supports_answer(
+                    resolved_question,
+                    evidence,
+                )
+            )
+
+            if not explicit_support:
+                answer = REFUSAL_TEXT
+                answer_verification = {
+                    "final_decision": (
+                        "REFUSE_STRUCTURED_VALUE_PRECHECK"
+                    ),
+                    "checks": [],
+                    "repair_attempted": False,
+                }
+            else:
+                (
+                    answer,
+                    answer_verification,
+                ) = generate_verified_answer(
+                    resolved_question,
+                    evidence,
+                    require_explicit_entity_value=True,
+                )
+
+            route = "structured_to_rag"
+
+        else:
+            (
+                answer,
+                answer_verification,
+            ) = generate_verified_answer(
+                resolved_question,
+                evidence,
+            )
+
+            route = "rag"
+
+        result_test_names = list(
+            scope_test_names
+        )
+
+        if not result_test_names:
+            result_test_names = (
+                detect_test_names(
+                    resolved_question
+                )
+            )
+
+        if not result_test_names:
+            result_test_names = (
+                detect_test_names(
+                    answer
+                )
+            )
+
+    if session_state is not None:
+        session_state.add_turn(
+            user_question=question,
+            resolved_question=(
+                resolved_question
+            ),
+            assistant_answer=answer,
+            route=route,
+            result_test_names=(
+                result_test_names
+            ),
+        )
+
+    return {
+        "answer": answer,
+        "route": route,
+        "resolved_question": (
+            resolved_question
+        ),
+        "scope_test_names": (
+            scope_test_names
+        ),
+        "result_test_names": (
+            result_test_names
+        ),
+        "context_resolution": (
+            resolution
+        ),
+        "catalog_attempt": (
+            catalog_attempt
+        ),
+        "evidence": evidence,
+        "answer_verification": (
+            answer_verification
+        ),
+    }
+
+
+def answer_question(
+    question,
+    session_state=None,
+):
+    """
+    Backward-compatible public answer function.
+
+    Existing single-turn code can keep calling:
+        answer_question(question)
+
+    Session context is enabled only when a SessionState object is
+    supplied.
+    """
+
+    return process_question(
+        question,
+        session_state=(
+            session_state
+        ),
+    )[
+        "answer"
+    ]
+
 
 if __name__ == "__main__":
+
+    session = SessionState()
 
     print(
         "\nPennCNB Knowledge Assistant"
     )
 
     print(
-        "Type 'quit' to exit.\n"
+        "Type 'quit' to exit."
+    )
+
+    print(
+        "Type '/reset' to clear conversation context.\n"
     )
 
     while True:
-
         question = input(
             "You: "
         ).strip()
@@ -784,13 +1389,26 @@ if __name__ == "__main__":
         }:
             break
 
+        if question.lower() == "/reset":
+            session.clear()
+
+            print(
+                "\nCNB Assistant:"
+            )
+
+            print(
+                "Conversation context cleared.\n"
+            )
+
+            continue
+
         if not question:
             continue
 
         try:
-
-            answer = answer_question(
-                question
+            trace = process_question(
+                question,
+                session_state=session,
             )
 
             print(
@@ -798,13 +1416,45 @@ if __name__ == "__main__":
             )
 
             print(
-                answer
+                trace[
+                    "answer"
+                ]
             )
+
+            if DEBUG:
+                print(
+                    "\nDEBUG - Context resolution:"
+                )
+
+                print(
+                    trace[
+                        "context_resolution"
+                    ]
+                )
+
+                print(
+                    "DEBUG - Resolved question:"
+                )
+
+                print(
+                    trace[
+                        "resolved_question"
+                    ]
+                )
+
+                print(
+                    "DEBUG - Scope:"
+                )
+
+                print(
+                    trace[
+                        "scope_test_names"
+                    ]
+                )
 
             print()
 
         except Exception as error:
-
             print(
                 "\nERROR:"
             )

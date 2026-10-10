@@ -1,0 +1,418 @@
+PENNCNB KNOWLEDGE ASSISTANT - CONVERSATION EVALUATION
+
+Run started: 2026-10-10 00:25:11
+
+================================================================================
+SUMMARY
+================================================================================
+
+Scenarios passed: 9/12
+Turns passed: 19/22
+Scenario accuracy: 75.0%
+Turn accuracy: 86.4%
+
+================================================================================
+FAILED SCENARIOS
+================================================================================
+
+--------------------------------------------------------------------------------
+C03 - Retrieve metadata for previous result set
+
+Turn 2 - FAIL
+Question:
+How long are they?
+
+Resolved question:
+How long does each of the following tests take: Penn Emotion Recognition Test, Penn Emotion Differentiation Test, and Penn Age Differentiation Test?
+
+Scope:
+['Penn Emotion Recognition Test', 'Penn Emotion Differentiation Test', 'Penn Age Differentiation Test']
+
+Route:
+rag
+
+Answer:
+- Penn Emotion Recognition Test (PERT): about 4 minutes.
+- Penn Emotion Differentiation Test (PEDT): about 3 minutes.
+- Penn Age Differentiation Test (PADT): about 3 minutes.
+
+**Source:** *Explore_Tests_Content.pdf*, pages 16–18.
+
+Failure reason(s):
+- Route mismatch: expected structured, got rag.
+
+--------------------------------------------------------------------------------
+C09B - Compare filtered conversational result set
+
+Turn 3 - FAIL
+Question:
+Do those two take the same amount of time?
+
+Resolved question:
+Do the tests take the same amount of time?
+
+Scope:
+['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+
+Route:
+structured
+
+Answer:
+For the referenced tests: Abstraction Inhibition and Memory Test (10 minutes) and Penn N-Back Test (10 minutes). (Explore_Tests_Content.pdf, p. 1)
+
+Failure reason(s):
+- Missing required answer content: [['same', 'both', 'equal', 'tied']]
+
+--------------------------------------------------------------------------------
+C11 - Preserve local-laptop condition for data storage
+
+Turn 1 - FAIL
+Question:
+How does the data get saved?
+
+Resolved question:
+How does the data get saved?
+
+Scope:
+[]
+
+Route:
+rag
+
+Answer:
+For the local-laptop workflow, completed batteries are transferred from the laptop to the online PennCNB server by uploading them:
+
+1. On the local PennCNB Main Menu, choose **“Upload Sessions”** and sign in; connect to Wi-Fi. Select the sessions to export, checking **“Include Incomplete Batteries”** if needed. ( *Administrator_Manual.pdf*, pp. 6–7)
+2. Find the exported session files in `/Users/Shared/webcnp/uploads`. Upload each file through the REDCap upload form and submit it. The form sends the files to the PennCNB team, which uploads them to the online server weekly on Fridays. ( *Administrator_Manual.pdf*, pp. 8–9)
+
+The manual says uploading daily is advisable, though teams may upload periodically at their discretion. ( *Administrator_Manual.pdf*, pp. 6–7)
+
+Failure reason(s):
+- Missing required answer content: [['stored locally', 'saved locally']]
+
+
+================================================================================
+DETAILED RESULTS
+================================================================================
+
+--------------------------------------------------------------------------------
+C01 - PASS
+Filter previous duration result by domain
+
+Turn 1 - PASS
+Runtime: 3.11 seconds
+Question:
+Which tests take more than 5 minutes?
+Resolved question:
+Which tests take more than 5 minutes?
+Scope: []
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test', 'Effort Discounting Test']
+Route: structured
+Answer:
+The matching tests with listed durations greater than 5 minutes are: Abstraction Inhibition and Memory Test (10 minutes), Penn N-Back Test (10 minutes), and Effort Discounting Test (6 minutes). (Explore_Tests_Content.pdf, pp. 1-2)
+
+Turn 2 - PASS
+Runtime: 3.58 seconds
+Question:
+Which of those are Executive Function?
+Resolved question:
+Which tests are in the Executive Function domain?
+Scope: ['Abstraction Inhibition and Memory Test', 'Effort Discounting Test', 'Penn N-Back Test']
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+Route: structured
+Answer:
+Among the referenced tests, the tests in the Executive Function domain are: Abstraction Inhibition and Memory Test and Penn N-Back Test. (Explore_Tests_Content.pdf, p. 1)
+
+--------------------------------------------------------------------------------
+C02 - PASS
+Filter previous short tests by domain
+
+Turn 1 - PASS
+Runtime: 1.75 seconds
+Question:
+Which tests take less than 3 minutes?
+Resolved question:
+Which tests take less than 3 minutes?
+Scope: []
+Result test names: ['Digit Symbol Recall Test', 'Motor Praxis Test', 'Finger Tapping Test']
+Route: structured
+Answer:
+The matching tests with listed durations less than 3 minutes are: Digit Symbol Recall Test (1.5 minutes), Motor Praxis Test (2 minutes), and Finger Tapping Test (2.5 minutes). (Explore_Tests_Content.pdf, pp. 1-3)
+
+Turn 2 - PASS
+Runtime: 2.92 seconds
+Question:
+Which of those are Sensorimotor Speed?
+Resolved question:
+Which tests are in the Sensorimotor Speed domain?
+Scope: ['Digit Symbol Recall Test', 'Finger Tapping Test', 'Motor Praxis Test']
+Result test names: ['Motor Praxis Test', 'Finger Tapping Test']
+Route: structured
+Answer:
+Among the referenced tests, the tests in the Sensorimotor Speed domain are: Motor Praxis Test and Finger Tapping Test. (Explore_Tests_Content.pdf, pp. 2-3)
+
+--------------------------------------------------------------------------------
+C03 - FAIL
+Retrieve metadata for previous result set
+
+Turn 1 - PASS
+Runtime: 2.17 seconds
+Question:
+Which tests are in the Social Cognition domain?
+Resolved question:
+Which tests are in the Social Cognition domain?
+Scope: []
+Result test names: ['Penn Emotion Recognition Test', 'Penn Emotion Differentiation Test', 'Penn Age Differentiation Test']
+Route: structured
+Answer:
+The matching tests in the Social Cognition domain are: Penn Emotion Recognition Test, Penn Emotion Differentiation Test, and Penn Age Differentiation Test. (Explore_Tests_Content.pdf, p. 2)
+
+Turn 2 - FAIL
+Runtime: 12.42 seconds
+Question:
+How long are they?
+Resolved question:
+How long does each of the following tests take: Penn Emotion Recognition Test, Penn Emotion Differentiation Test, and Penn Age Differentiation Test?
+Scope: ['Penn Emotion Recognition Test', 'Penn Emotion Differentiation Test', 'Penn Age Differentiation Test']
+Result test names: ['Penn Emotion Recognition Test', 'Penn Emotion Differentiation Test', 'Penn Age Differentiation Test']
+Route: rag
+Answer:
+- Penn Emotion Recognition Test (PERT): about 4 minutes.
+- Penn Emotion Differentiation Test (PEDT): about 3 minutes.
+- Penn Age Differentiation Test (PADT): about 3 minutes.
+
+**Source:** *Explore_Tests_Content.pdf*, pages 16–18.
+
+--------------------------------------------------------------------------------
+C04 - PASS
+Singular pronoun from structured to RAG
+
+Turn 1 - PASS
+Runtime: 1.18 seconds
+Question:
+How long is the Penn N-Back Test?
+Resolved question:
+How long is the Penn N-Back Test?
+Scope: []
+Result test names: ['Penn N-Back Test']
+Route: structured
+Answer:
+Penn N-Back Test is listed as 10 minutes. (Explore_Tests_Content.pdf, p. 1)
+
+Turn 2 - PASS
+Runtime: 8.47 seconds
+Question:
+What does it measure?
+Resolved question:
+What does the Penn N-Back Test measure?
+Scope: ['Penn N-Back Test']
+Result test names: ['Penn N-Back Test']
+Route: rag
+Answer:
+The Penn N-Back Test measures working memory. citeExplore_Tests_Content.pdf, pp. 5–6
+
+--------------------------------------------------------------------------------
+C05 - PASS
+Filter missing-duration result set
+
+Turn 1 - PASS
+Runtime: 1.59 seconds
+Question:
+Which tests have no duration listed?
+Resolved question:
+Which tests have no duration listed?
+Scope: []
+Result test names: ['Digit-Symbol Substitution Test', 'Psychomotor Vigilance Test', 'Penn Trailmaking Test B', 'Stroop Test', 'Penn List Learning Test', 'Penn Conditional Exclusion Test', 'Penn Reading Assessment', 'Automatic Balloon Analogue Risk Test', 'Penn Trailmaking Test A']
+Route: structured
+Answer:
+The matching tests without a listed duration are: Digit-Symbol Substitution Test, Psychomotor Vigilance Test, Penn Trailmaking Test B, Stroop Test, Penn List Learning Test, Penn Conditional Exclusion Test, Penn Reading Assessment, Automatic Balloon Analogue Risk Test, and Penn Trailmaking Test A. (Explore_Tests_Content.pdf, pp. 1-3)
+
+Turn 2 - PASS
+Runtime: 3.92 seconds
+Question:
+Which of those are Executive Function?
+Resolved question:
+Which tests are in the Executive Function domain?
+Scope: ['Automatic Balloon Analogue Risk Test', 'Digit-Symbol Substitution Test', 'Penn Conditional Exclusion Test', 'Penn List Learning Test', 'Penn Reading Assessment', 'Penn Trailmaking Test A', 'Penn Trailmaking Test B', 'Psychomotor Vigilance Test', 'Stroop Test']
+Result test names: ['Digit-Symbol Substitution Test', 'Psychomotor Vigilance Test', 'Penn Trailmaking Test B', 'Stroop Test']
+Route: structured
+Answer:
+Among the referenced tests, the tests in the Executive Function domain are: Digit-Symbol Substitution Test, Psychomotor Vigilance Test, Penn Trailmaking Test B, and Stroop Test. (Explore_Tests_Content.pdf, p. 1)
+
+--------------------------------------------------------------------------------
+C06 - PASS
+Sort within previous result set
+
+Turn 1 - PASS
+Runtime: 2.47 seconds
+Question:
+Which tests take more than 5 minutes?
+Resolved question:
+Which tests take more than 5 minutes?
+Scope: []
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test', 'Effort Discounting Test']
+Route: structured
+Answer:
+The matching tests with listed durations greater than 5 minutes are: Abstraction Inhibition and Memory Test (10 minutes), Penn N-Back Test (10 minutes), and Effort Discounting Test (6 minutes). (Explore_Tests_Content.pdf, pp. 1-2)
+
+Turn 2 - PASS
+Runtime: 3.96 seconds
+Question:
+Which one is shortest?
+Resolved question:
+Which test has the shortest duration?
+Scope: ['Abstraction Inhibition and Memory Test', 'Effort Discounting Test', 'Penn N-Back Test']
+Result test names: ['Effort Discounting Test']
+Route: structured
+Answer:
+Effort Discounting Test is listed as 6 minutes. (Explore_Tests_Content.pdf, p. 2)
+
+--------------------------------------------------------------------------------
+C07 - PASS
+Count within previous result set
+
+Turn 1 - PASS
+Runtime: 1.96 seconds
+Question:
+Which tests take at least 5 minutes?
+Resolved question:
+Which tests take at least 5 minutes?
+Scope: []
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test', 'Effort Discounting Test', 'Penn Continuous Performance Test', 'Go/No-Go Test', 'Penn Matrix Analysis Test', 'Penn Line Orientation Test']
+Route: structured
+Answer:
+The matching tests with listed durations of at least 5 minutes are: Abstraction Inhibition and Memory Test (10 minutes), Penn N-Back Test (10 minutes), Effort Discounting Test (6 minutes), Penn Continuous Performance Test (5 minutes), Go/No-Go Test (5 minutes), Penn Matrix Analysis Test (5 minutes), and Penn Line Orientation Test (5 minutes). (Explore_Tests_Content.pdf, pp. 1-2)
+
+Turn 2 - PASS
+Runtime: 3.60 seconds
+Question:
+How many of those are Executive Function?
+Resolved question:
+How many tests are in the Executive Function domain?
+Scope: ['Abstraction Inhibition and Memory Test', 'Effort Discounting Test', 'Go/No-Go Test', 'Penn Continuous Performance Test', 'Penn Line Orientation Test', 'Penn Matrix Analysis Test', 'Penn N-Back Test']
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn Continuous Performance Test', 'Go/No-Go Test', 'Penn N-Back Test']
+Route: structured
+Answer:
+Among the referenced tests, 4 tests are in the Executive Function domain. (Explore_Tests_Content.pdf, p. 1)
+
+--------------------------------------------------------------------------------
+C08 - PASS
+Unresolved reference without history
+
+Turn 1 - PASS
+Runtime: 0.00 seconds
+Question:
+Which of those are Executive Function?
+Resolved question:
+Which of those are Executive Function?
+Scope: []
+Result test names: []
+Route: clarification
+Answer:
+I’m not sure which earlier test or test set you mean. Please name the test or tests you’re referring to.
+
+--------------------------------------------------------------------------------
+C09A - PASS
+Rank within previous result set
+
+Turn 1 - PASS
+Runtime: 2.26 seconds
+Question:
+Which tests take more than 5 minutes?
+Resolved question:
+Which tests take more than 5 minutes?
+Scope: []
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test', 'Effort Discounting Test']
+Route: structured
+Answer:
+The matching tests with listed durations greater than 5 minutes are: Abstraction Inhibition and Memory Test (10 minutes), Penn N-Back Test (10 minutes), and Effort Discounting Test (6 minutes). (Explore_Tests_Content.pdf, pp. 1-2)
+
+Turn 2 - PASS
+Runtime: 3.81 seconds
+Question:
+Which one is shortest?
+Resolved question:
+Which test has the shortest duration?
+Scope: ['Abstraction Inhibition and Memory Test', 'Effort Discounting Test', 'Penn N-Back Test']
+Result test names: ['Effort Discounting Test']
+Route: structured
+Answer:
+Effort Discounting Test is listed as 6 minutes. (Explore_Tests_Content.pdf, p. 2)
+
+--------------------------------------------------------------------------------
+C09B - FAIL
+Compare filtered conversational result set
+
+Turn 1 - PASS
+Runtime: 2.91 seconds
+Question:
+Which tests take more than 5 minutes?
+Resolved question:
+Which tests take more than 5 minutes?
+Scope: []
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test', 'Effort Discounting Test']
+Route: structured
+Answer:
+The matching tests with listed durations greater than 5 minutes are: Abstraction Inhibition and Memory Test (10 minutes), Penn N-Back Test (10 minutes), and Effort Discounting Test (6 minutes). (Explore_Tests_Content.pdf, pp. 1-2)
+
+Turn 2 - PASS
+Runtime: 3.18 seconds
+Question:
+Which of those are Executive Function?
+Resolved question:
+Which tests are in the Executive Function domain?
+Scope: ['Abstraction Inhibition and Memory Test', 'Effort Discounting Test', 'Penn N-Back Test']
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+Route: structured
+Answer:
+Among the referenced tests, the tests in the Executive Function domain are: Abstraction Inhibition and Memory Test and Penn N-Back Test. (Explore_Tests_Content.pdf, p. 1)
+
+Turn 3 - FAIL
+Runtime: 4.79 seconds
+Question:
+Do those two take the same amount of time?
+Resolved question:
+Do the tests take the same amount of time?
+Scope: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+Route: structured
+Answer:
+For the referenced tests: Abstraction Inhibition and Memory Test (10 minutes) and Penn N-Back Test (10 minutes). (Explore_Tests_Content.pdf, p. 1)
+
+--------------------------------------------------------------------------------
+C10 - PASS
+Do not equate battery resume with pausing an individual test
+
+Turn 1 - PASS
+Runtime: 6.95 seconds
+Question:
+Can I pause a CNB test?
+Resolved question:
+Can I pause a CNB test?
+Scope: []
+Result test names: []
+Route: rag
+Answer:
+I could not find enough information to answer that
+question in the available PennCNB resources.
+
+--------------------------------------------------------------------------------
+C11 - FAIL
+Preserve local-laptop condition for data storage
+
+Turn 1 - FAIL
+Runtime: 12.30 seconds
+Question:
+How does the data get saved?
+Resolved question:
+How does the data get saved?
+Scope: []
+Result test names: []
+Route: rag
+Answer:
+For the local-laptop workflow, completed batteries are transferred from the laptop to the online PennCNB server by uploading them:
+
+1. On the local PennCNB Main Menu, choose **“Upload Sessions”** and sign in; connect to Wi-Fi. Select the sessions to export, checking **“Include Incomplete Batteries”** if needed. ( *Administrator_Manual.pdf*, pp. 6–7)
+2. Find the exported session files in `/Users/Shared/webcnp/uploads`. Upload each file through the REDCap upload form and submit it. The form sends the files to the PennCNB team, which uploads them to the online server weekly on Fridays. ( *Administrator_Manual.pdf*, pp. 8–9)
+
+The manual says uploading daily is advisable, though teams may upload periodically at their discretion. ( *Administrator_Manual.pdf*, pp. 6–7)

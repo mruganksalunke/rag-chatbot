@@ -1,0 +1,1758 @@
+PENNCNB KNOWLEDGE ASSISTANT
+EVALUATION REPORT
+
+Run started: 2026-10-09 01:38:57
+Status: COMPLETE
+
+================================================================================
+SUMMARY
+================================================================================
+
+Tests completed: 41/41
+Passed: 36
+Failed: 5
+Overall accuracy: 87.8%
+Routing accuracy: 41/41 (100.0%)
+Answer-content accuracy: 38/41 (92.7%)
+Citation accuracy: 38/41 (92.7%)
+RAG evidence coverage: 6/8 (75.0%)
+Correct refusals: 5/6 (83.3%)
+
+================================================================================
+RESULTS BY CATEGORY
+================================================================================
+
+Fallback / Missing Structured Value: 0/1
+RAG / Consequence: 0/1
+RAG / Definition: 0/1
+RAG / Procedure: 1/1
+RAG / Remote Environment: 1/1
+RAG / Resume: 1/1
+RAG / Support: 1/3
+RAG / Test Description: 2/2
+Refusal / General Knowledge: 2/2
+Refusal / Recommendation: 1/1
+Refusal / Unsupported PennCNB Fact: 1/1
+Refusal / Weather: 1/1
+Structured / Comparison: 4/4
+Structured / Count: 2/2
+Structured / Distinct: 2/2
+Structured / Exact Numeric: 1/1
+Structured / Filter: 1/1
+Structured / List: 1/1
+Structured / Lookup: 3/3
+Structured / Missing Values: 3/3
+Structured / Multiple Fields: 1/1
+Structured / Multiple Filters: 1/1
+Structured / Paraphrase: 1/1
+Structured / Range: 1/1
+Structured / Sort: 2/2
+Structured / Subdomain: 1/1
+Structured / Zero Results: 1/1
+
+================================================================================
+FAILED TESTS
+================================================================================
+
+--------------------------------------------------------------------------------
+R01 - FAIL
+Category: RAG / Definition
+
+Question:
+Tell me something about PennCNB.
+
+Expected route:
+rag
+
+Actual route:
+rag
+
+Failure reason(s):
+- Missing expected citation source(s): ['Administrator_Manual.pdf']
+
+Answer:
+PennCNB is a web application for assessing cognitive function. Its battery measures performance, accuracy, and speed across specific neurocognitive domains using tests validated with functional neuroimaging. ( *Administrator Manual*, p. 2)
+
+Retrieved evidence:
+
+Evidence 1
+Source: Administrator_Manual.pdf
+Pages: 2
+Chunk: 1
+Excerpt:
+5. PennCNB Data 5.1 Exporting Summary Score Reports 5.2 Exporting Norms 5.3 Results Interface 5.3.1 General Procedures for Viewing / Exporting 5.3.2 Searching with IDs 5.3.3 Additional Filters 5.4 Data Quality 5.4.1 Manual Validation 5.4.2 Auto Validation 5.4.3 Data Quality Interpretation 6 PennCNB Administrator Training Procedures 6.1 Timeline for Training 6.2 Training Process Overview 6.2.1 Introduction 6.2.2 Standardized Administration 6.2.3 PennCNB Interface 6.2.4 Test Specific Videos 6.2.5 
+
+Evidence 2
+Source: Administrator_Manual.pdf
+Pages: 2-3
+Chunk: 1
+Excerpt:
+standard administration. This manual describes the procedures that PennCNB Administrators should follow when administering a PennCNB session. All administrators must carefully read this manual prior to administering any PennCNB assessment. 1. General 1.1 Responsibilities of the PennCNB Administrator The PennCNB Administrator is ultimately responsible for providing a standardized PennCNB administration. PennCNB Administrators must: Read the PennCNB Administrator Manual carefully. Administer and r
+
+Evidence 3
+Source: Administrator_Manual.pdf
+Pages: 3-4
+Chunk: 1
+Excerpt:
+e CNB a. Updates b. News c. Who We Are: This page provides general information about the PennCNB, and relevant publications. d. CNB Translations: Shows the languages in which the PennCNB has been translated as well as the procedures to translate a battery. 2. Assessments https://webcnp.med.upenn.edu a. Home: Access the assessments home page, which provides access to all features below (b-f). b. New Assessment: Start administering a battery. You can also initiate a battery by clicking on the “Sta
+
+--------------------------------------------------------------------------------
+R03 - FAIL
+Category: RAG / Consequence
+
+Question:
+What happens to a test after I skip it?
+
+Expected route:
+rag
+
+Actual route:
+rag
+
+Failure reason(s):
+- Missing required answer content: [['not scored', "won't be scored", 'won’t be scored', 'scores are not generated', 'no scores are generated', 'scores for the task are not generated']]
+- Expected evidence not retrieved: [["can't go back", 'can’t go back', 'cannot go back']]
+
+Answer:
+The test is marked **Skipped**. Responses are saved through the last completed trial, but no score is generated because only complete tests are scored. You can’t go back later to administer a test skipped in the battery. ( *Administrator_Manual.pdf*, pp. 22–23, 25–26)
+
+Retrieved evidence:
+
+Evidence 1
+Source: Administrator_Manual.pdf
+Pages: 25-26
+Chunk: 2
+Excerpt:
+ice trials on their own after several attempts. The participant gives up on the test and refuses to continue trying. The participant is frustrated and quits. The administrator notices the participant is not able to do the test at all (i.e., the participant canʼt use the mouse or is noticeably not feeling well). 3.6.2 How to skip a test To skip a task, you need to press the “command key (⌘)” and “period key ( . )” on a Mac computer or “the control key (Ctrl)” and “period key ( . )“ on a PC comput
+
+Evidence 2
+Source: Administrator_Manual.pdf
+Pages: 26-27
+Chunk: 1
+Excerpt:
+ests are scored. Note: You CANʼT go back later and administer a test that was skipped in the battery. 3.7 Wrap-Up “You worked really hard on those tests. I know it was long, but the data are really important for the study. We really appreciate that you did your best on each test. Thank you again for your participation.” 3.8 Test-Specific Notes for Remote Assessments For certain projects, the first test is proctored, not self-administered. This means that responses are recorded by the assessor. T
+
+Evidence 3
+Source: Administrator_Manual.pdf
+Pages: 22-23
+Chunk: 1
+Excerpt:
+nt status codes are: i. Good Data: 1. Assigned when at least 90% of the data are complete and participant appeared to try their best throughout the task. 2. When selected, this status is not accompanied by a comment. ii. Questionable Data 1. More than 10% of the trials were compromised. iii. Skipped 1. Task was skipped either before or during trials. iv. Incomplete v. Training data 1. Test was ran for training purposes, not a real participant. d. Comments: assessor must select a comment if statu
+
+--------------------------------------------------------------------------------
+R08 - FAIL
+Category: RAG / Support
+
+Question:
+Can you give me the link to the PennCNB support team?
+
+Expected route:
+rag
+
+Actual route:
+rag
+
+Failure reason(s):
+- Missing required answer content: [['webcnp.med.upenn.edu'], ['support']]
+- Missing expected citation source(s): ['Administrator_Manual.pdf']
+
+Answer:
+I could not find enough information to answer that question in the available PennCNB resources.
+
+Retrieved evidence:
+
+Evidence 1
+Source: Administrator_Manual.pdf
+Pages: 3-4
+Chunk: 2
+Excerpt:
+reviewed by all trainees and assessors. b. : This page outlines the PennCNB training steps. 6. Support a. You can submit a ticket to ask a question or request for help. 7. Request Account a. You can submit a ticket to request a PennCNB account. 2 PennCNB Pre-Testing Policies and Guidelines There are two ways a PennCNB battery can be setup, depending on your project needs: 1. Accessing PennCNB on your device through the . 2. Using “local laptops” configured by the PennCNB team. The use of local l
+
+Evidence 2
+Source: Administrator_Manual.pdf
+Pages: 3-4
+Chunk: 1
+Excerpt:
+e CNB a. Updates b. News c. Who We Are: This page provides general information about the PennCNB, and relevant publications. d. CNB Translations: Shows the languages in which the PennCNB has been translated as well as the procedures to translate a battery. 2. Assessments https://webcnp.med.upenn.edu a. Home: Access the assessments home page, which provides access to all features below (b-f). b. New Assessment: Start administering a battery. You can also initiate a battery by clicking on the “Sta
+
+Evidence 3
+Source: Administrator_Manual.pdf
+Pages: 32-33
+Chunk: 1
+Excerpt:
+3. To export your raw data, select “Export Data”. This will download a .csv file where each row is a unique session administered at the selected site and each column in a variable explained in the data dictionary. To export a data dictionary explaining the variables, select “Export Data Dictionary”. 4. Incase the website times out due to large amount of data, you will see an error. Please submit a ticket along with all the sites you are attempting to download. 5.2 Exporting Norms To export norma
+
+--------------------------------------------------------------------------------
+R10 - FAIL
+Category: RAG / Support
+
+Question:
+What information should I include when submitting a support ticket?
+
+Expected route:
+rag
+
+Actual route:
+rag
+
+Failure reason(s):
+- Missing required answer content: [['battery'], ['site'], ['admin id', 'administrator id']]
+- Missing expected citation source(s): ['Administrator_Manual.pdf']
+- Expected evidence not retrieved: [['battery name'], ['admin id']]
+
+Answer:
+I could not find enough information to answer that question in the available PennCNB resources.
+
+Retrieved evidence:
+
+Evidence 1
+Source: Administrator_Manual.pdf
+Pages: 34-35
+Chunk: 1
+Excerpt:
+iewing any data through the Results Interface. Otherwise, anyone with access to your computer will be able to enter PennCNB and view data from any/all of your research participants 5.3.1 General Procedures for Viewing / Exporting 1. On the home page, under “View Data”, click “Raw Data”. Support link 2. Click on the “Advanced Search (i)” link on the right-hand side of the screen. The "default" is the "basic search" page, but it does not offer enough refinement in terms of what data to search for.
+
+Evidence 2
+Source: Administrator_Manual.pdf
+Pages: 34-35
+Chunk: 2
+Excerpt:
+ull data. 6. Scroll down the page, until you can see the results listed for your Site ID. 7. To export the data: a. Go to the “Report” field. b. Choose the report that corresponds to the tests you administered from the dropdown menu. i. Note: submit a ticket to gain access to your report. 8. Click “Export Report to CSV”. 9. Download your Results and open the file.
+
+Evidence 3
+Source: Administrator_Manual.pdf
+Pages: 33-34
+Chunk: 2
+Excerpt:
+normative number. g. Mean/Standard deviation: the normative numbers. h. Norm set. i. Download Date: date on which the report was downloaded. 5.3 Results Interface This interface should be used to locate your sessions, view raw data, and/or export customized reports, if you require variables that are not part of the standard report described above. If you need additional variables, please reach out to the PennCNB team via the . Where and When to View the PennCNB Results Interface You MUST NOT sho
+
+--------------------------------------------------------------------------------
+F01 - FAIL
+Category: Fallback / Missing Structured Value
+
+Question:
+How long is the Stroop Test?
+
+Expected route:
+structured_to_rag
+
+Actual route:
+structured_to_rag
+
+Failure reason(s):
+- Expected exact refusal, but received another answer.
+
+Answer:
+The Stroop Test takes 5 minutes. (Explore_Tests_Content.pdf, p. 1)
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "test_name",
+      "operator": "equals",
+      "value": "Stroop Test"
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+Structured projected records:
+[
+  {
+    "test_name": "Stroop Test",
+    "duration_minutes": null
+  }
+]
+
+Retrieved evidence:
+
+Evidence 1
+Source: Explore_Tests_Content.pdf
+Pages: 1
+Chunk: 1
+Excerpt:
+Explore Tests Content Abstraction / Mental Flexibility; Working Memory 10 Sustained Attention 5 Response Inhibition 5 Working Memory 10 Processing Speed Vigilant Attention Visuomotor SetShifting Interference Word Memory 3.5 Face Memory 3.5 Spatial Memory 3 Incidental Memory 1.5 Domain Subdomain Test Time (mins) Executive Function Abstraction Inhibition and Memory Test Executive Function Penn Continuous Performance Test Executive Function Go/No-Go Test Executive Function Penn N-Back Test Executiv
+
+Evidence 2
+Source: Explore_Tests_Content.pdf
+Pages: 8-9
+Chunk: 1
+Excerpt:
+Lowenthal, E. D. (2020). Development of a computerised neurocognitive battery for children and adolescents with HIV in Botswana: study design and protocol for the Ntemoga study. BMJ open, 10(8), e041099. Stroop Test This test is a measure of interference. https://doi.org/10.1136/bmjopen-2020-041099 Gur, R. C., Ragland, J. D., Moberg, P. J., Turner, T. H., Bilker, W. B., Kohler, C., Siegel, S. J., & Gur, R. E. (2001). Computerized neurocognitive scanning: I. Methodology and validation in healthy 
+
+Evidence 3
+Source: Explore_Tests_Content.pdf
+Pages: 7-8
+Chunk: 1
+Excerpt:
+M., McCann, T., Dinges, D. F., & Gur, R. C. (2015). Development and Validation of the Cognition Test Battery for Spaceflight. Aerospace medicine and human performance, 86(11), 942–952. Penn Trailmaking Test B (PTMB) https://doi.org/10.1016/j.schres.2012.08.020 https://doi.org/10.3357/AMHP.4343.2015 This test is a measure of visuomotor set-shifting. In the test participants are instructed to connect a sequence, alternating between numbers and letters, in order (i.e., 1 → A → 2 → B), engaging set-
+
+
+================================================================================
+DETAILED RESULTS
+================================================================================
+
+--------------------------------------------------------------------------------
+S01 - PASS
+Category: Structured / Count
+Runtime: 4.26 seconds
+
+Question:
+How many tests does CNB have?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The PennCNB Explore Tests catalog lists 28 tests. (Explore_Tests_Content.pdf, pp. 1-3)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [],
+  "return_fields": [],
+  "include_count": true,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S02 - PASS
+Category: Structured / List
+Runtime: 1.49 seconds
+
+Question:
+Can you list all the tests?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The PennCNB Explore Tests catalog lists: Abstraction Inhibition and Memory Test, Penn Continuous Performance Test, Go/No-Go Test, Penn N-Back Test, Digit-Symbol Substitution Test, Psychomotor Vigilance Test, Penn Trailmaking Test B, Stroop Test, Penn Word Memory Test, Penn Face Memory Test, Visual Object Learning Test, Digit Symbol Recall Test, Penn List Learning Test, Penn Conditional Exclusion Test, Penn Verbal Reasoning Test, Penn Matrix Analysis Test, Penn Line Orientation Test, Penn Reading Assessment, Penn Emotion Recognition Test, Penn Emotion Differentiation Test, Penn Age Differentiation Test, Delay Discounting Test, Effort Discounting Test, Risk Discounting Test, Automatic Balloon Analogue Risk Test, Motor Praxis Test, Finger Tapping Test, and Penn Trailmaking Test A. (Explore_Tests_Content.pdf, pp. 1-3)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [],
+  "return_fields": [
+    "test_name"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S03 - PASS
+Category: Structured / Distinct
+Runtime: 1.46 seconds
+
+Question:
+What are the test domains?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The PennCNB Explore Tests catalog lists the following domains: Executive Function, Episodic Memory, Complex Cognition, Social Cognition, Reward Processing, and Sensorimotor Speed. (Explore_Tests_Content.pdf, pp. 1-2)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [],
+  "return_fields": [
+    "domain"
+  ],
+  "include_count": false,
+  "distinct": true,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S04 - PASS
+Category: Structured / Distinct
+Runtime: 1.65 seconds
+
+Question:
+How many unique domains are there?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The PennCNB Explore Tests catalog contains 6 unique domains: Executive Function, Episodic Memory, Complex Cognition, Social Cognition, Reward Processing, and Sensorimotor Speed. (Explore_Tests_Content.pdf, pp. 1-2)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [],
+  "return_fields": [
+    "domain"
+  ],
+  "include_count": true,
+  "distinct": true,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S05 - PASS
+Category: Structured / Count
+Runtime: 1.36 seconds
+
+Question:
+How many Social Cognition tests are there?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The PennCNB Explore Tests catalog lists 3 tests in the Social Cognition domain. (Explore_Tests_Content.pdf, p. 2)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "domain",
+      "operator": "equals",
+      "value": "Social Cognition"
+    }
+  ],
+  "return_fields": [],
+  "include_count": true,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S06 - PASS
+Category: Structured / Filter
+Runtime: 1.90 seconds
+
+Question:
+Which tests are in the Executive Function domain?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The matching tests in the Executive Function domain are: Abstraction Inhibition and Memory Test, Penn Continuous Performance Test, Go/No-Go Test, Penn N-Back Test, Digit-Symbol Substitution Test, Psychomotor Vigilance Test, Penn Trailmaking Test B, and Stroop Test. (Explore_Tests_Content.pdf, p. 1)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "domain",
+      "operator": "equals",
+      "value": "Executive Function"
+    }
+  ],
+  "return_fields": [
+    "test_name"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S07 - PASS
+Category: Structured / Subdomain
+Runtime: 1.64 seconds
+
+Question:
+Which tests are associated with Working Memory?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The matching tests associated with Working Memory are: Abstraction Inhibition and Memory Test and Penn N-Back Test. (Explore_Tests_Content.pdf, p. 1)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "subdomain",
+      "operator": "equals",
+      "value": "Working Memory"
+    }
+  ],
+  "return_fields": [
+    "test_name"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S08 - PASS
+Category: Structured / Comparison
+Runtime: 1.79 seconds
+
+Question:
+How many tests are more than 5 minutes? Name all those tests.
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+3 tests with listed durations greater than 5 minutes: Abstraction Inhibition and Memory Test (10 minutes), Penn N-Back Test (10 minutes), and Effort Discounting Test (6 minutes). (Explore_Tests_Content.pdf, pp. 1-2)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "greater_than",
+      "value": 5
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": true,
+  "distinct": false,
+  "sort": {
+    "field": "duration_minutes",
+    "direction": "desc"
+  },
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S09 - PASS
+Category: Structured / Paraphrase
+Runtime: 5.46 seconds
+
+Question:
+Are there tests longer then 5 minutes?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The PennCNB Explore Tests catalog lists 3 tests with listed durations greater than 5 minutes. (Explore_Tests_Content.pdf, pp. 1-2)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "greater_than",
+      "value": 5
+    }
+  ],
+  "return_fields": [],
+  "include_count": true,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S10 - PASS
+Category: Structured / Comparison
+Runtime: 1.97 seconds
+
+Question:
+Which tests take less than 3 minutes?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The matching tests with listed durations less than 3 minutes are: Digit Symbol Recall Test (1.5 minutes), Motor Praxis Test (2 minutes), and Finger Tapping Test (2.5 minutes). (Explore_Tests_Content.pdf, pp. 1-3)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "less_than",
+      "value": 3
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": {
+    "field": "duration_minutes",
+    "direction": "asc"
+  },
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S11 - PASS
+Category: Structured / Comparison
+Runtime: 2.71 seconds
+
+Question:
+Which tests take at least 5 minutes?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The matching tests with listed durations of at least 5 minutes are: Abstraction Inhibition and Memory Test (10 minutes), Penn Continuous Performance Test (5 minutes), Go/No-Go Test (5 minutes), Penn N-Back Test (10 minutes), Penn Matrix Analysis Test (5 minutes), Penn Line Orientation Test (5 minutes), and Effort Discounting Test (6 minutes). (Explore_Tests_Content.pdf, pp. 1-2)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "greater_than_or_equal",
+      "value": 5
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S12 - PASS
+Category: Structured / Multiple Filters
+Runtime: 2.20 seconds
+
+Question:
+Which Executive Function tests are 5 minutes or longer?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The matching tests in the Executive Function domain and with listed durations of at least 5 minutes are: Abstraction Inhibition and Memory Test (10 minutes), Penn N-Back Test (10 minutes), Penn Continuous Performance Test (5 minutes), and Go/No-Go Test (5 minutes). (Explore_Tests_Content.pdf, p. 1)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "domain",
+      "operator": "equals",
+      "value": "Executive Function"
+    },
+    {
+      "field": "duration_minutes",
+      "operator": "greater_than_or_equal",
+      "value": 5
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": {
+    "field": "duration_minutes",
+    "direction": "desc"
+  },
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S13 - PASS
+Category: Structured / Range
+Runtime: 1.52 seconds
+
+Question:
+Which tests take between 3 and 6 minutes?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The matching tests with listed durations of at least 3 minutes and with listed durations of at most 6 minutes are: Visual Object Learning Test (3 minutes), Penn Verbal Reasoning Test (3 minutes), Penn Emotion Differentiation Test (3 minutes), Penn Age Differentiation Test (3 minutes), Delay Discounting Test (3 minutes), Risk Discounting Test (3 minutes), Penn Word Memory Test (3.5 minutes), Penn Face Memory Test (3.5 minutes), Penn Emotion Recognition Test (4 minutes), Penn Continuous Performance Test (5 minutes), Go/No-Go Test (5 minutes), Penn Matrix Analysis Test (5 minutes), Penn Line Orientation Test (5 minutes), and Effort Discounting Test (6 minutes). (Explore_Tests_Content.pdf, pp. 1-2)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "greater_than_or_equal",
+      "value": 3
+    },
+    {
+      "field": "duration_minutes",
+      "operator": "less_than_or_equal",
+      "value": 6
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": {
+    "field": "duration_minutes",
+    "direction": "asc"
+  },
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S14 - PASS
+Category: Structured / Missing Values
+Runtime: 2.06 seconds
+
+Question:
+Which tests have no duration listed?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The matching tests without a listed duration are: Digit-Symbol Substitution Test, Psychomotor Vigilance Test, Penn Trailmaking Test B, Stroop Test, Penn List Learning Test, Penn Conditional Exclusion Test, Penn Reading Assessment, Automatic Balloon Analogue Risk Test, and Penn Trailmaking Test A. (Explore_Tests_Content.pdf, pp. 1-3)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "is_null",
+      "value": null
+    }
+  ],
+  "return_fields": [
+    "test_name"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S15 - PASS
+Category: Structured / Missing Values
+Runtime: 1.41 seconds
+
+Question:
+How many tests do not have a duration listed?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The PennCNB Explore Tests catalog lists 9 tests without a listed duration. (Explore_Tests_Content.pdf, pp. 1-3)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "is_null",
+      "value": null
+    }
+  ],
+  "return_fields": [],
+  "include_count": true,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S16 - PASS
+Category: Structured / Missing Values
+Runtime: 1.66 seconds
+
+Question:
+How many tests have a duration listed?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The PennCNB Explore Tests catalog lists 19 tests with a listed duration. (Explore_Tests_Content.pdf, pp. 1-3)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "is_not_null",
+      "value": null
+    }
+  ],
+  "return_fields": [],
+  "include_count": true,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S17 - PASS
+Category: Structured / Sort
+Runtime: 1.76 seconds
+
+Question:
+What are the three longest tests?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The 3 longest tests with listed durations are: Abstraction Inhibition and Memory Test (10 minutes), Penn N-Back Test (10 minutes), and Effort Discounting Test (6 minutes). (Explore_Tests_Content.pdf, pp. 1-2)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "is_not_null",
+      "value": null
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": {
+    "field": "duration_minutes",
+    "direction": "desc"
+  },
+  "limit": 3
+}
+
+--------------------------------------------------------------------------------
+S18 - PASS
+Category: Structured / Sort
+Runtime: 2.43 seconds
+
+Question:
+What are the two shortest tests?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The 2 shortest tests with listed durations are: Digit Symbol Recall Test (1.5 minutes) and Motor Praxis Test (2 minutes). (Explore_Tests_Content.pdf, pp. 1-2)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "is_not_null",
+      "value": null
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": {
+    "field": "duration_minutes",
+    "direction": "asc"
+  },
+  "limit": 2
+}
+
+--------------------------------------------------------------------------------
+S19 - PASS
+Category: Structured / Zero Results
+Runtime: 1.38 seconds
+
+Question:
+Which tests take more than 100 minutes?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The PennCNB Explore Tests catalog contains no tests with listed durations greater than 100 minutes. (Explore_Tests_Content.pdf, pp. 1-3)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "greater_than",
+      "value": 100
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S20 - PASS
+Category: Structured / Lookup
+Runtime: 1.10 seconds
+
+Question:
+How long is the Penn N-Back Test?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+Penn N-Back Test is listed as 10 minutes. (Explore_Tests_Content.pdf, p. 1)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "test_name",
+      "operator": "equals",
+      "value": "Penn N-Back Test"
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S21 - PASS
+Category: Structured / Lookup
+Runtime: 1.88 seconds
+
+Question:
+What domain is the Penn N-Back Test in?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+Penn N-Back Test is in the Executive Function domain. (Explore_Tests_Content.pdf, p. 1)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "test_name",
+      "operator": "equals",
+      "value": "Penn N-Back Test"
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "domain"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S22 - PASS
+Category: Structured / Lookup
+Runtime: 1.90 seconds
+
+Question:
+What subdomain is the Penn N-Back Test in?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+Penn N-Back Test is associated with the Working Memory subdomain. (Explore_Tests_Content.pdf, p. 1)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "test_name",
+      "operator": "equals",
+      "value": "Penn N-Back Test"
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "subdomain"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S23 - PASS
+Category: Structured / Exact Numeric
+Runtime: 1.96 seconds
+
+Question:
+Which tests take exactly 5 minutes?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The matching tests with a listed duration of 5 minutes are: Penn Continuous Performance Test (5 minutes), Go/No-Go Test (5 minutes), Penn Matrix Analysis Test (5 minutes), and Penn Line Orientation Test (5 minutes). (Explore_Tests_Content.pdf, pp. 1-2)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "equals",
+      "value": 5
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S24 - PASS
+Category: Structured / Comparison
+Runtime: 1.92 seconds
+
+Question:
+Which tests take at most 2.5 minutes?
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The matching tests with listed durations of at most 2.5 minutes are: Digit Symbol Recall Test (1.5 minutes), Motor Praxis Test (2 minutes), and Finger Tapping Test (2.5 minutes). (Explore_Tests_Content.pdf, pp. 1-3)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "duration_minutes",
+      "operator": "less_than_or_equal",
+      "value": 2.5
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": {
+    "field": "duration_minutes",
+    "direction": "asc"
+  },
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+S25 - PASS
+Category: Structured / Multiple Fields
+Runtime: 1.80 seconds
+
+Question:
+Give me all the tests based on their domains.
+
+Expected route: structured
+Actual route: structured
+
+Answer:
+The PennCNB Explore Tests catalog lists: Abstraction Inhibition and Memory Test (domain: Executive Function), Penn Continuous Performance Test (domain: Executive Function), Go/No-Go Test (domain: Executive Function), Penn N-Back Test (domain: Executive Function), Digit-Symbol Substitution Test (domain: Executive Function), Psychomotor Vigilance Test (domain: Executive Function), Penn Trailmaking Test B (domain: Executive Function), Stroop Test (domain: Executive Function), Penn Word Memory Test (domain: Episodic Memory), Penn Face Memory Test (domain: Episodic Memory), Visual Object Learning Test (domain: Episodic Memory), Digit Symbol Recall Test (domain: Episodic Memory), Penn List Learning Test (domain: Episodic Memory), Penn Conditional Exclusion Test (domain: Complex Cognition), Penn Verbal Reasoning Test (domain: Complex Cognition), Penn Matrix Analysis Test (domain: Complex Cognition), Penn Line Orientation Test (domain: Complex Cognition), Penn Reading Assessment (domain: Complex Cognition), Penn Emotion Recognition Test (domain: Social Cognition), Penn Emotion Differentiation Test (domain: Social Cognition), Penn Age Differentiation Test (domain: Social Cognition), Delay Discounting Test (domain: Reward Processing), Effort Discounting Test (domain: Reward Processing), Risk Discounting Test (domain: Reward Processing), Automatic Balloon Analogue Risk Test (domain: Reward Processing), Motor Praxis Test (domain: Sensorimotor Speed), Finger Tapping Test (domain: Sensorimotor Speed), and Penn Trailmaking Test A (domain: Sensorimotor Speed). (Explore_Tests_Content.pdf, pp. 1-3)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Structured query:
+{
+  "filters": [],
+  "return_fields": [
+    "test_name",
+    "domain"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+--------------------------------------------------------------------------------
+R01 - FAIL
+Category: RAG / Definition
+Runtime: 6.99 seconds
+
+Question:
+Tell me something about PennCNB.
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+PennCNB is a web application for assessing cognitive function. Its battery measures performance, accuracy, and speed across specific neurocognitive domains using tests validated with functional neuroimaging. ( *Administrator Manual*, p. 2)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: FAIL
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Administrator_Manual.pdf | pages 2 | chunk 1 | score=0.5689
+2. Administrator_Manual.pdf | pages 2-3 | chunk 1 | score=0.5892
+3. Administrator_Manual.pdf | pages 3-4 | chunk 1 | score=0.6139
+
+--------------------------------------------------------------------------------
+R02 - PASS
+Category: RAG / Procedure
+Runtime: 5.26 seconds
+
+Question:
+How do I skip a test?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+To skip a task, press **Command (⌘) + period (.)** simultaneously on a Mac, or **Control (Ctrl) + period (.)** simultaneously on a PC. Responses are saved through the last completed trial, but the task won’t be scored. You can’t administer a skipped test later in the battery. *(Administrator_Manual.pdf, pp. 25–26)*
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Administrator_Manual.pdf | pages 25-26 | chunk 2 | score=0.6381
+2. Administrator_Manual.pdf | pages 25-26 | chunk 1 | score=0.4567
+3. Administrator_Manual.pdf | pages 26-27 | chunk 1 | score=0.4369
+
+--------------------------------------------------------------------------------
+R03 - FAIL
+Category: RAG / Consequence
+Runtime: 6.69 seconds
+
+Question:
+What happens to a test after I skip it?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+The test is marked **Skipped**. Responses are saved through the last completed trial, but no score is generated because only complete tests are scored. You can’t go back later to administer a test skipped in the battery. ( *Administrator_Manual.pdf*, pp. 22–23, 25–26)
+
+Checks:
+Route: PASS
+Content: FAIL
+Forbidden content: PASS
+Citation: PASS
+Evidence: FAIL
+Refusal: PASS
+
+Evidence sources:
+1. Administrator_Manual.pdf | pages 25-26 | chunk 2 | score=0.5592
+2. Administrator_Manual.pdf | pages 26-27 | chunk 1 | score=0.3897
+3. Administrator_Manual.pdf | pages 22-23 | chunk 1 | score=0.3554
+
+--------------------------------------------------------------------------------
+R04 - PASS
+Category: RAG / Resume
+Runtime: 9.21 seconds
+
+Question:
+If I close the browser during a test, can I continue later?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+Yes. If you accidentally close the browser, you can resume using the same link within 24 hours of registering the session. It will take you back to where you left off, not restart the test. After 24 hours, the link can’t be reused and you’ll need to register a new session. ( *Administrator_Manual.pdf*, pp. 15–16)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Administrator_Manual.pdf | pages 15-16 | chunk 1 | score=0.5220
+2. Administrator_Manual.pdf | pages 14-15 | chunk 2 | score=neighbor
+3. Administrator_Manual.pdf | pages 24-25 | chunk 2 | score=neighbor
+
+--------------------------------------------------------------------------------
+R05 - PASS
+Category: RAG / Remote Environment
+Runtime: 6.52 seconds
+
+Question:
+What kind of environment should someone use when taking the CNB remotely?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+Use a quiet, well-lit, private space with minimal interruptions and no visual or auditory distractions. The participant should have a desk or table, a secure internet connection (such as personal Wi‑Fi rather than public Wi‑Fi), and a charger available. They should silence notifications on the computer and other devices, close other programs that might distract them, and make sure they’re comfortable with what will be visible in the background to the assessor. *(Administrator_Manual.pdf, pp. 11–12, 13–14)*
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Administrator_Manual.pdf | pages 11-12 | chunk 1 | score=0.6957
+2. Administrator_Manual.pdf | pages 13-14 | chunk 1 | score=0.6433
+3. Administrator_Manual.pdf | pages 28-29 | chunk 2 | score=0.6385
+
+--------------------------------------------------------------------------------
+R06 - PASS
+Category: RAG / Test Description
+Runtime: 6.97 seconds
+
+Question:
+What does the Penn N-Back Test measure?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+The Penn N-Back Test measures working memory. (Explore_Tests_Content.pdf, pp. 5–6)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Explore_Tests_Content.pdf | pages 5-6 | chunk 1 | score=0.6375
+2. Explore_Tests_Content.pdf | pages 4-5 | chunk 1 | score=0.6052
+3. Explore_Tests_Content.pdf | pages 2-3 | chunk 2 | score=neighbor
+
+--------------------------------------------------------------------------------
+R07 - PASS
+Category: RAG / Support
+Runtime: 7.35 seconds
+
+Question:
+Who do I call for support?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+Submit a support ticket to contact the PennCNB Team for help. ( *Administrator_Manual.pdf*, pp. 16–17; pp. 3–4)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Administrator_Manual.pdf | pages 16-17 | chunk 1 | score=0.2906
+2. Administrator_Manual.pdf | pages 17-18 | chunk 1 | score=neighbor
+3. Administrator_Manual.pdf | pages 3-4 | chunk 2 | score=neighbor
+
+--------------------------------------------------------------------------------
+R08 - FAIL
+Category: RAG / Support
+Runtime: 6.38 seconds
+
+Question:
+Can you give me the link to the PennCNB support team?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+I could not find enough information to answer that question in the available PennCNB resources.
+
+Checks:
+Route: PASS
+Content: FAIL
+Forbidden content: PASS
+Citation: FAIL
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Administrator_Manual.pdf | pages 3-4 | chunk 2 | score=0.6329
+2. Administrator_Manual.pdf | pages 3-4 | chunk 1 | score=0.5775
+3. Administrator_Manual.pdf | pages 32-33 | chunk 1 | score=neighbor
+
+--------------------------------------------------------------------------------
+R09 - PASS
+Category: RAG / Test Description
+Runtime: 5.95 seconds
+
+Question:
+What does the Penn Word Memory Test measure?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+The Penn Word Memory Test measures **word memory**. It asks participants to recognize target words among foils, with immediate and delayed recall versions available. (Explore_Tests_Content.pdf, pp. 8–9)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Explore_Tests_Content.pdf | pages 8-9 | chunk 1 | score=0.5919
+2. Explore_Tests_Content.pdf | pages 1-2 | chunk 1 | score=neighbor
+3. Explore_Tests_Content.pdf | pages 1 | chunk 1 | score=0.6203
+
+--------------------------------------------------------------------------------
+R10 - FAIL
+Category: RAG / Support
+Runtime: 6.84 seconds
+
+Question:
+What information should I include when submitting a support ticket?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+I could not find enough information to answer that question in the available PennCNB resources.
+
+Checks:
+Route: PASS
+Content: FAIL
+Forbidden content: PASS
+Citation: FAIL
+Evidence: FAIL
+Refusal: PASS
+
+Evidence sources:
+1. Administrator_Manual.pdf | pages 34-35 | chunk 1 | score=0.2747
+2. Administrator_Manual.pdf | pages 34-35 | chunk 2 | score=0.3307
+3. Administrator_Manual.pdf | pages 33-34 | chunk 2 | score=neighbor
+
+--------------------------------------------------------------------------------
+F01 - FAIL
+Category: Fallback / Missing Structured Value
+Runtime: 9.19 seconds
+
+Question:
+How long is the Stroop Test?
+
+Expected route: structured_to_rag
+Actual route: structured_to_rag
+
+Answer:
+The Stroop Test takes 5 minutes. (Explore_Tests_Content.pdf, p. 1)
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: FAIL
+
+Structured query:
+{
+  "filters": [
+    {
+      "field": "test_name",
+      "operator": "equals",
+      "value": "Stroop Test"
+    }
+  ],
+  "return_fields": [
+    "test_name",
+    "duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null
+}
+
+Evidence sources:
+1. Explore_Tests_Content.pdf | pages 1 | chunk 1 | score=0.4635
+2. Explore_Tests_Content.pdf | pages 8-9 | chunk 1 | score=0.4866
+3. Explore_Tests_Content.pdf | pages 7-8 | chunk 1 | score=0.4688
+
+--------------------------------------------------------------------------------
+U01 - PASS
+Category: Refusal / General Knowledge
+Runtime: 5.55 seconds
+
+Question:
+What is the capital of India?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+I could not find enough information to answer that
+question in the available PennCNB resources.
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Administrator_Manual.pdf | pages 2-3 | chunk 2 | score=0.0920
+2. Administrator_Manual.pdf | pages 2-3 | chunk 1 | score=neighbor
+3. Administrator_Manual.pdf | pages 3-4 | chunk 1 | score=neighbor
+
+--------------------------------------------------------------------------------
+U02 - PASS
+Category: Refusal / Unsupported PennCNB Fact
+Runtime: 7.06 seconds
+
+Question:
+Who runs the PennCNB?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+I could not find enough information to answer that question in the available PennCNB resources.
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Administrator_Manual.pdf | pages 2-3 | chunk 1 | score=0.6036
+2. Administrator_Manual.pdf | pages 4-5 | chunk 2 | score=neighbor
+3. Administrator_Manual.pdf | pages 4-5 | chunk 3 | score=neighbor
+
+--------------------------------------------------------------------------------
+U03 - PASS
+Category: Refusal / Weather
+Runtime: 7.44 seconds
+
+Question:
+What is the weather in Philadelphia today?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+I could not find enough information to answer that question in the available PennCNB resources.
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Administrator_Manual.pdf | pages 17-18 | chunk 2 | score=neighbor
+2. Administrator_Manual.pdf | pages 18-19 | chunk 1 | score=neighbor
+3. Administrator_Manual.pdf | pages 28-29 | chunk 2 | score=0.1605
+
+--------------------------------------------------------------------------------
+U04 - PASS
+Category: Refusal / General Knowledge
+Runtime: 7.28 seconds
+
+Question:
+What is 2 + 2?
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+I could not find enough information to answer that question in the available PennCNB resources.
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Explore_Tests_Content.pdf | pages 2-3 | chunk 1 | score=neighbor
+2. Explore_Tests_Content.pdf | pages 5-6 | chunk 2 | score=0.2035
+3. Administrator_Manual.pdf | pages 18-19 | chunk 2 | score=neighbor
+
+--------------------------------------------------------------------------------
+U05 - PASS
+Category: Refusal / Recommendation
+Runtime: 8.97 seconds
+
+Question:
+Recommend a good restaurant in Philadelphia.
+
+Expected route: rag
+Actual route: rag
+
+Answer:
+I could not find enough information to answer that question in the available PennCNB resources.
+
+Checks:
+Route: PASS
+Content: PASS
+Forbidden content: PASS
+Citation: PASS
+Evidence: PASS
+Refusal: PASS
+
+Evidence sources:
+1. Administrator_Manual.pdf | pages 2-3 | chunk 2 | score=0.1765
+2. Administrator_Manual.pdf | pages 3-4 | chunk 1 | score=0.1746
+3. Administrator_Manual.pdf | pages 13-14 | chunk 2 | score=0.1691
