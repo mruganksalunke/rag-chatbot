@@ -19,7 +19,7 @@ from .embeddings import (
     save_embedding_cache,
 )
 from .models import SourceConfig, ValidationReport
-from .registry import load_registry, select_sources
+from .registry import load_registry, select_sources, sync_registry_with_documents
 from .validate import (
     validate_json_output,
     validate_pdf_output,
@@ -438,6 +438,15 @@ def run_pipeline(
     embedding_model: str = DEFAULT_EMBEDDING_MODEL,
 ) -> Dict[str, Any]:
     project_root = project_root.resolve()
+
+    # Normal maintainer workflow: drop an approved PDF into documents/ and run
+    # `python ingest.py`. The registry remains the internal source manifest, but
+    # users no longer need to edit it for ordinary PDF additions.
+    auto_registered_sources = sync_registry_with_documents(
+        project_root=project_root,
+        registry_path=registry_path,
+    )
+
     sources = load_registry(project_root, registry_path)
     selected = select_sources(
         sources,
@@ -507,6 +516,7 @@ def run_pipeline(
         "embedding_model": embedding_model,
         "validate_only": validate_only,
         "no_embed": no_embed,
+        "auto_registered_sources": auto_registered_sources,
         "sources": results,
         "publication": publication,
         "ok": not failed,
@@ -519,6 +529,15 @@ def print_report(report: Dict[str, Any]) -> None:
     print("\n" + "=" * 72)
     print("PENNCNB SOURCE INGESTION")
     print("=" * 72)
+
+    auto_registered = report.get("auto_registered_sources", [])
+    if auto_registered:
+        print("\nAuto-registered new PDF source(s):")
+        for item in auto_registered:
+            print(
+                f"  {item['citation_name']} -> "
+                f"source_id={item['source_id']}"
+            )
 
     for item in report["sources"]:
         validation = item.get("validation", {})

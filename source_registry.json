@@ -26,7 +26,9 @@
         "assessment history",
         "data handling"
       ],
-      "skip_pages": [1]
+      "skip_pages": [
+        1
+      ]
     },
     {
       "source_id": "explore_tests_content",
@@ -75,6 +77,21 @@
         "durations"
       ],
       "schema": "explore_tests_catalog",
+      "skip_pages": []
+    },
+    {
+      "source_id": "standard_batteries",
+      "path": "documents/standard_batteries.pdf",
+      "display_name": "Standard Batteries",
+      "citation_name": "standard_batteries.pdf",
+      "source_type": "pdf",
+      "content_type": "mixed",
+      "index_mode": "rag",
+      "authority": "official_prose",
+      "authoritative_for": [],
+      "version": "auto",
+      "active": true,
+      "topics": [],
       "skip_pages": []
     }
   ]
