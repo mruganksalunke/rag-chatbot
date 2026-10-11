@@ -1,0 +1,105 @@
+PENNCNB KNOWLEDGE ASSISTANT - EVIDENCE EVALUATION
+
+Run started: 2026-10-10 19:44:13
+
+================================================================================
+SUMMARY
+================================================================================
+
+Tests passed: 4/5
+Accuracy: 80.0%
+
+================================================================================
+DETAILED RESULTS
+================================================================================
+--------------------------------------------------------------------------------
+E01 - PASS
+Known missing structured value is explicit and answerable
+
+Runtime: 15.92 seconds
+Question:
+Which tests have no duration listed, what does the Stroop Test measure, and is a duration listed for Stroop?
+
+Answer:
+The tests with no duration listed are:
+
+- Digit-Symbol Substitution Test, Psychomotor Vigilance Test, Penn Trailmaking Test B, and Stroop Test (page 1).【Explore_Tests_Content.pdf, p. 1】
+- Penn List Learning Test, Penn Conditional Exclusion Test, Penn Reading Assessment, and Automatic Balloon Analogue Risk Test (page 2).【Explore_Tests_Content.pdf, p. 2】
+- Penn Trailmaking Test A (page 3).【Explore_Tests_Content.pdf, p. 3】
+
+The Stroop Test measures **interference**.【Explore_Tests_Content.pdf, pp. 8–9】 Its duration is **not listed** in the structured catalog.【Explore_Tests_Content.pdf, p. 1】
+
+Final evidence assessment:
+{'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'List tests with no duration listed', 'status': 'known_missing', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9'], 'conflicting_evidence_ids': [], 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'S2', 'step_id': 'S2', 'step_type': 'structured', 'entity': None, 'question': 'Check whether the Stroop Test has a listed duration', 'status': 'known_missing', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S10'], 'conflicting_evidence_ids': [], 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Stroop Test', 'question': 'What does the Stroop Test measure?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R1', 'R2'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'RAG evidence directly states that the Stroop Test is a measure of interference; the structured catalog also lists Interference as its subdomain.', 'retry_recommended': False, 'retry_query': None}], 'missing': [{'unit_id': 'S1', 'step_id': 'S1', 'entity': None, 'status': 'known_missing', 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.'}, {'unit_id': 'S2', 'step_id': 'S2', 'entity': None, 'status': 'known_missing', 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.'}], 'conflicts': []}
+
+--------------------------------------------------------------------------------
+E02 - PASS
+Supported structured plus global procedure is sufficient
+
+Runtime: 13.87 seconds
+Question:
+Which tests take more than 5 minutes, and how do I skip a test?
+
+Answer:
+Tests taking more than 5 minutes:
+
+- **Abstraction Inhibition and Memory Test** — 10 minutes. (Explore_Tests_Content.pdf, p. 1)
+- **Penn N-Back Test** — 10 minutes. (Explore_Tests_Content.pdf, p. 1)
+- **Effort Discounting Test** — 6 minutes. (Explore_Tests_Content.pdf, p. 2)
+
+To skip a test, press **Command (⌘) + period (.)** simultaneously on a Mac, or **Ctrl + period (.)** simultaneously on a PC. Skipped-test responses are saved through the last completed trial, but the test is not scored; you cannot return later to administer it. (Administrator_Manual.pdf, pp. 25–26)
+
+Final evidence assessment:
+{'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'List tests that take more than 5 minutes', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2', 'S3'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': None, 'question': 'How do I skip a test?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R1'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The manual directly specifies the keyboard shortcut for skipping a task on Mac and PC, and notes that skipped tasks cannot be administered later.', 'retry_recommended': False, 'retry_query': None}], 'missing': [], 'conflicts': []}
+
+--------------------------------------------------------------------------------
+E03 - PASS
+Unsupported named relationship yields partial answer
+
+Runtime: 26.72 seconds
+Question:
+Which tests take more than 5 minutes, and who created the Penn N-Back Test?
+
+Answer:
+Tests taking more than 5 minutes:
+
+- **Abstraction Inhibition and Memory Test** — 10 minutes. (*Explore_Tests_Content.pdf*, p. 1)
+- **Penn N-Back Test** — 10 minutes. (*Explore_Tests_Content.pdf*, p. 1)
+- **Effort Discounting Test** — 6 minutes. (*Explore_Tests_Content.pdf*, p. 2)
+
+The available PennCNB resources do not identify who created the Penn N-Back Test. The cited prose describes the test and references related work, but does not name its creator. (*Explore_Tests_Content.pdf*, pp. 5–6)
+
+Final evidence assessment:
+{'overall_status': 'partial', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'List tests that take more than 5 minutes', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2', 'S3'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Penn N-Back Test', 'question': 'Who created the Penn N-Back Test?', 'status': 'insufficient', 'answerable': False, 'authority': 'supporting_prose', 'supporting_evidence_ids': [], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The passages cite work about the test and describe its procedure, but do not directly identify who created the Penn N-Back Test.', 'retry_recommended': False, 'retry_query': None}], 'missing': [{'unit_id': 'R1::1', 'step_id': 'R1', 'entity': 'Penn N-Back Test', 'status': 'insufficient', 'missing_fields': [], 'reason': 'The passages cite work about the test and describe its procedure, but do not directly identify who created the Penn N-Back Test.'}], 'conflicts': []}
+
+--------------------------------------------------------------------------------
+E04 - FAIL
+Unsupported global relationship yields partial answer
+
+Runtime: 42.31 seconds
+Question:
+Which tests take more than 5 minutes, and who runs PennCNB?
+
+Answer:
+Tests taking more than 5 minutes:
+
+- **Abstraction Inhibition and Memory Test** — 10 minutes. (Explore_Tests_Content.pdf, p. 1)
+- **Penn N-Back Test** — 10 minutes. (Explore_Tests_Content.pdf, p. 1)
+- **Effort Discounting Test** — 6 minutes. (Explore_Tests_Content.pdf, p. 2)
+
+**Who runs PennCNB:** The available resources do not establish who runs PennCNB overall. They do say the PennCNB team uploads submitted data to the online server weekly, and that limited members of the team review training videos. (Administrator_Manual.pdf, pp. 8–9, 41–42)
+
+Final evidence assessment:
+{'overall_status': 'partial', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'List tests that take more than 5 minutes', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2', 'S3'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': None, 'question': 'Who runs PennCNB?', 'status': 'insufficient', 'answerable': False, 'authority': 'supporting_prose', 'supporting_evidence_ids': [], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': "The evidence describes administrators' responsibilities and mentions the PennCNB team, but does not directly establish who runs PennCNB.", 'retry_recommended': False, 'retry_query': None}], 'missing': [{'unit_id': 'R1::1', 'step_id': 'R1', 'entity': None, 'status': 'insufficient', 'missing_fields': [], 'reason': "The evidence describes administrators' responsibilities and mentions the PennCNB team, but does not directly establish who runs PennCNB."}], 'conflicts': []}
+
+Failure reason(s):
+- Missing required answer content: [['cannot be established', 'could not establish', 'could not find enough information', 'not enough information', 'available PennCNB resources']].
+
+--------------------------------------------------------------------------------
+E05 - PASS
+Synthetic structured-versus-prose conflict resolves to structured authority
+
+Runtime: 2.34 seconds
+
+Final evidence assessment:
+{'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'Look up the Stroop Test duration', 'status': 'known_missing', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1'], 'conflicting_evidence_ids': [], 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Stroop Test', 'question': 'How long does the Stroop Test take?', 'status': 'conflict_resolved', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': [], 'conflicting_evidence_ids': ['R1'], 'missing_fields': [], 'reason': 'The structured catalog lists duration_minutes as null, an authoritative known missing value; the prose claim of 5 minutes conflicts and does not override it.', 'retry_recommended': False, 'retry_query': None}], 'missing': [{'unit_id': 'S1', 'step_id': 'S1', 'entity': None, 'status': 'known_missing', 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.'}], 'conflicts': [{'unit_id': 'R1::1', 'step_id': 'R1', 'entity': 'Stroop Test', 'status': 'conflict_resolved', 'resolved_by': 'structured_catalog', 'conflicting_evidence_ids': ['R1'], 'reason': 'The structured catalog lists duration_minutes as null, an authoritative known missing value; the prose claim of 5 minutes conflicts and does not override it.'}]}

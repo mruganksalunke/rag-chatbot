@@ -1,0 +1,207 @@
+PENNCNB KNOWLEDGE ASSISTANT - PLANNER/HYBRID EVALUATION
+
+Run started: 2026-10-10 20:49:30
+
+================================================================================
+SUMMARY
+================================================================================
+
+Tests passed: 6/6
+Accuracy: 100.0%
+
+================================================================================
+DETAILED RESULTS
+================================================================================
+--------------------------------------------------------------------------------
+H01 - PASS
+Structured selection plus prose for each selected test
+
+Runtime: 22.35 seconds
+Question:
+Which working-memory tests take more than 5 minutes, and what does each one measure?
+
+Route: hybrid
+Primary result test names:
+['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+
+Answer:
+Both selected Working Memory tests take **10 minutes**:
+
+- **Abstraction Inhibition and Memory Test (AIM):** Measures **Abstraction / Mental Flexibility** and **Working Memory**. (Explore_Tests_Content.pdf, pp. 1–3)
+- **Penn N-Back Test:** Measures **Working Memory**. (Explore_Tests_Content.pdf, pp. 1, 5–6)
+
+Planner plan:
+{'use_plan': True, 'primary_result_step_id': 'S1', 'steps': [{'id': 'S1', 'type': 'structured', 'purpose': 'Select Working Memory tests longer than 5 minutes', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'subdomain', 'operator': 'equals', 'value': 'Working Memory'}, {'field': 'duration_minutes', 'operator': 'greater_than', 'value': 5}], 'return_fields': ['test_name', 'duration_minutes', 'subdomain'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'R1', 'type': 'rag', 'purpose': 'Explain what each selected test measures', 'rag_request': {'target_mode': 'structured_results', 'source_step_id': 'S1', 'test_names': [], 'question_template': 'What does the {test_name} measure?'}}]}
+
+Structured step results:
+{'S1': {'count': None, 'return_fields': ['test_name', 'duration_minutes', 'subdomain'], 'projected_records': [{'test_name': 'Abstraction Inhibition and Memory Test', 'duration_minutes': 10, 'subdomain': 'Abstraction / Mental Flexibility; Working Memory'}, {'test_name': 'Penn N-Back Test', 'duration_minutes': 10, 'subdomain': 'Working Memory'}]}}
+RAG targets by step:
+{'R1': [{'entity': 'Abstraction Inhibition and Memory Test', 'question': 'What does the Abstraction Inhibition and Memory Test measure?'}, {'entity': 'Penn N-Back Test', 'question': 'What does the Penn N-Back Test measure?'}]}
+Evidence assessment:
+{'initial': {'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'Select Working Memory tests longer than 5 minutes', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Abstraction Inhibition and Memory Test', 'question': 'What does the Abstraction Inhibition and Memory Test measure?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R1'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'RAG evidence directly states that the test measures Abstraction / Mental Flexibility and Working Memory; the structured catalog confirms these subdomains.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::2', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Penn N-Back Test', 'question': 'What does the Penn N-Back Test measure?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R5'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'RAG evidence directly identifies the Penn N-Back Test as a measure of working memory, consistent with the structured catalog.', 'retry_recommended': False, 'retry_query': None}], 'missing': [], 'conflicts': []}, 'retry_attempted': False, 'retrieval_retries': [], 'final': {'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'Select Working Memory tests longer than 5 minutes', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Abstraction Inhibition and Memory Test', 'question': 'What does the Abstraction Inhibition and Memory Test measure?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R1'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'RAG evidence directly states that the test measures Abstraction / Mental Flexibility and Working Memory; the structured catalog confirms these subdomains.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::2', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Penn N-Back Test', 'question': 'What does the Penn N-Back Test measure?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R5'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'RAG evidence directly identifies the Penn N-Back Test as a measure of working memory, consistent with the structured catalog.', 'retry_recommended': False, 'retry_query': None}], 'missing': [], 'conflicts': []}}
+
+--------------------------------------------------------------------------------
+H02 - PASS
+Structured selected set plus prose for one named test
+
+Runtime: 12.89 seconds
+Question:
+Which Executive Function tests are 5 minutes or longer, and what does the Penn N-Back Test measure?
+
+Route: hybrid
+Primary result test names:
+['Abstraction Inhibition and Memory Test', 'Penn Continuous Performance Test', 'Go/No-Go Test', 'Penn N-Back Test']
+
+Answer:
+Executive Function tests taking **5 minutes or longer**:
+
+- Abstraction Inhibition and Memory Test — **10 minutes**【Explore_Tests_Content.pdf, p. 1】
+- Penn Continuous Performance Test — **5 minutes**【Explore_Tests_Content.pdf, p. 1】
+- Go/No-Go Test — **5 minutes**【Explore_Tests_Content.pdf, p. 1】
+- Penn N-Back Test — **10 minutes**【Explore_Tests_Content.pdf, p. 1】
+
+The **Penn N-Back Test measures working memory**.【Explore_Tests_Content.pdf, pp. 5–6】
+
+Planner plan:
+{'use_plan': True, 'primary_result_step_id': 'S1', 'steps': [{'id': 'S1', 'type': 'structured', 'purpose': 'Select Executive Function tests that take 5 minutes or longer', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'domain', 'operator': 'equals', 'value': 'Executive Function'}, {'field': 'duration_minutes', 'operator': 'greater_than_or_equal', 'value': 5}], 'return_fields': ['test_name', 'duration_minutes'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'R1', 'type': 'rag', 'purpose': 'Explain what the Penn N-Back Test measures', 'rag_request': {'target_mode': 'named_tests', 'source_step_id': None, 'test_names': ['Penn N-Back Test'], 'question_template': 'What does the {test_name} measure?'}}]}
+
+Structured step results:
+{'S1': {'count': None, 'return_fields': ['test_name', 'duration_minutes'], 'projected_records': [{'test_name': 'Abstraction Inhibition and Memory Test', 'duration_minutes': 10}, {'test_name': 'Penn Continuous Performance Test', 'duration_minutes': 5}, {'test_name': 'Go/No-Go Test', 'duration_minutes': 5}, {'test_name': 'Penn N-Back Test', 'duration_minutes': 10}]}}
+RAG targets by step:
+{'R1': [{'entity': 'Penn N-Back Test', 'question': 'What does the Penn N-Back Test measure?'}]}
+Evidence assessment:
+{'initial': {'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'Select Executive Function tests that take 5 minutes or longer', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2', 'S3', 'S4'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Penn N-Back Test', 'question': 'What does the Penn N-Back Test measure?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R1'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The retrieved passage directly identifies the Penn N-Back Test as a measure of working memory, answering what it measures.', 'retry_recommended': False, 'retry_query': None}], 'missing': [], 'conflicts': []}, 'retry_attempted': False, 'retrieval_retries': [], 'final': {'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'Select Executive Function tests that take 5 minutes or longer', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2', 'S3', 'S4'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Penn N-Back Test', 'question': 'What does the Penn N-Back Test measure?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R1'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The retrieved passage directly identifies the Penn N-Back Test as a measure of working memory, answering what it measures.', 'retry_recommended': False, 'retry_query': None}], 'missing': [], 'conflicts': []}}
+
+--------------------------------------------------------------------------------
+H03 - PASS
+Structured intersection controls prose enrichment scope
+
+Runtime: 25.62 seconds
+Question:
+Which tests longer than 5 minutes are associated with Working Memory, and what does each test involve?
+
+Route: hybrid
+Primary result test names:
+['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+
+Answer:
+Two tests are associated with Working Memory and take longer than 5 minutes; each is listed as 10 minutes. (Explore_Tests_Content.pdf, p. 1)
+
+- **Abstraction Inhibition and Memory Test:** Participants choose whether a shape belongs to the pair on the left or right. In trials with a working-memory component, they first see a target shape, then after a brief interval choose from pairs shown without the target. (Explore_Tests_Content.pdf, pp. 2–3)
+- **Penn N-Back Test:** Participants respond to sequences of letters or fractals. In the 0-back condition they respond to a designated target; in the 1-back and 2-back conditions they respond when the current stimulus matches one from one or two trials earlier, respectively. (Explore_Tests_Content.pdf, pp. 5–6)
+
+Planner plan:
+{'use_plan': True, 'primary_result_step_id': 'S1', 'steps': [{'id': 'S1', 'type': 'structured', 'purpose': 'Select tests associated with Working Memory that take longer than 5 minutes', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'subdomain', 'operator': 'equals', 'value': 'Working Memory'}, {'field': 'duration_minutes', 'operator': 'greater_than', 'value': 5}], 'return_fields': ['test_name', 'duration_minutes', 'subdomain'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'R1', 'type': 'rag', 'purpose': 'Describe what participants do in each selected test', 'rag_request': {'target_mode': 'structured_results', 'source_step_id': 'S1', 'test_names': [], 'question_template': 'What does the participant do in the {test_name}?'}}]}
+
+Structured step results:
+{'S1': {'count': None, 'return_fields': ['test_name', 'duration_minutes', 'subdomain'], 'projected_records': [{'test_name': 'Abstraction Inhibition and Memory Test', 'duration_minutes': 10, 'subdomain': 'Abstraction / Mental Flexibility; Working Memory'}, {'test_name': 'Penn N-Back Test', 'duration_minutes': 10, 'subdomain': 'Working Memory'}]}}
+RAG targets by step:
+{'R1': [{'entity': 'Abstraction Inhibition and Memory Test', 'question': 'What does the participant do in the Abstraction Inhibition and Memory Test?'}, {'entity': 'Penn N-Back Test', 'question': 'What does the participant do in the Penn N-Back Test?'}]}
+Evidence assessment:
+{'initial': {'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'Select tests associated with Working Memory that take longer than 5 minutes', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Abstraction Inhibition and Memory Test', 'question': 'What does the participant do in the Abstraction Inhibition and Memory Test?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R1'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'R1 directly describes what participants do in trials with and without a working-memory component.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::2', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Penn N-Back Test', 'question': 'What does the participant do in the Penn N-Back Test?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R5'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': "R5 directly describes the participant's responses in the 0-back, 1-back, and 2-back conditions.", 'retry_recommended': False, 'retry_query': None}], 'missing': [], 'conflicts': []}, 'retry_attempted': False, 'retrieval_retries': [], 'final': {'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'Select tests associated with Working Memory that take longer than 5 minutes', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Abstraction Inhibition and Memory Test', 'question': 'What does the participant do in the Abstraction Inhibition and Memory Test?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R1'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'R1 directly describes what participants do in trials with and without a working-memory component.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::2', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Penn N-Back Test', 'question': 'What does the participant do in the Penn N-Back Test?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R5'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': "R5 directly describes the participant's responses in the 0-back, 1-back, and 2-back conditions.", 'retry_recommended': False, 'retry_query': None}], 'missing': [], 'conflicts': []}}
+
+--------------------------------------------------------------------------------
+H04 - PASS
+Multi-step missing value plus Stroop prose without duration invention
+
+Runtime: 16.77 seconds
+Question:
+Which tests have no duration listed, what does the Stroop Test measure, and is a duration listed for Stroop?
+
+Route: hybrid
+Primary result test names:
+['Digit-Symbol Substitution Test', 'Psychomotor Vigilance Test', 'Penn Trailmaking Test B', 'Stroop Test', 'Penn List Learning Test', 'Penn Conditional Exclusion Test', 'Penn Reading Assessment', 'Automatic Balloon Analogue Risk Test', 'Penn Trailmaking Test A']
+
+Answer:
+The tests with no duration listed are:
+
+- Digit-Symbol Substitution Test
+- Psychomotor Vigilance Test
+- Penn Trailmaking Test B
+- Stroop Test
+- Penn List Learning Test
+- Penn Conditional Exclusion Test
+- Penn Reading Assessment
+- Automatic Balloon Analogue Risk Test
+- Penn Trailmaking Test A  
+  *(Explore_Tests_Content.pdf, pp. 1–3)*
+
+The Stroop Test measures **interference** *(Explore_Tests_Content.pdf, pp. 8–9)*, and its duration is **not listed** *(Explore_Tests_Content.pdf, p. 1)*.
+
+Planner plan:
+{'use_plan': True, 'primary_result_step_id': 'S1', 'steps': [{'id': 'S1', 'type': 'structured', 'purpose': 'List tests with no duration listed', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'duration_minutes', 'operator': 'is_null', 'value': None}], 'return_fields': ['test_name', 'duration_minutes'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'S2', 'type': 'structured', 'purpose': 'Check whether the Stroop Test has a listed duration', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'test_name', 'operator': 'equals', 'value': 'Stroop Test'}], 'return_fields': ['test_name', 'duration_minutes'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'R1', 'type': 'rag', 'purpose': 'Explain what the Stroop Test measures', 'rag_request': {'target_mode': 'named_tests', 'source_step_id': None, 'test_names': ['Stroop Test'], 'question_template': 'What does the {test_name} measure?'}}]}
+
+Structured step results:
+{'S1': {'count': None, 'return_fields': ['test_name', 'duration_minutes'], 'projected_records': [{'test_name': 'Digit-Symbol Substitution Test', 'duration_minutes': None}, {'test_name': 'Psychomotor Vigilance Test', 'duration_minutes': None}, {'test_name': 'Penn Trailmaking Test B', 'duration_minutes': None}, {'test_name': 'Stroop Test', 'duration_minutes': None}, {'test_name': 'Penn List Learning Test', 'duration_minutes': None}, {'test_name': 'Penn Conditional Exclusion Test', 'duration_minutes': None}, {'test_name': 'Penn Reading Assessment', 'duration_minutes': None}, {'test_name': 'Automatic Balloon Analogue Risk Test', 'duration_minutes': None}, {'test_name': 'Penn Trailmaking Test A', 'duration_minutes': None}]}, 'S2': {'count': None, 'return_fields': ['test_name', 'duration_minutes'], 'projected_records': [{'test_name': 'Stroop Test', 'duration_minutes': None}]}}
+RAG targets by step:
+{'R1': [{'entity': 'Stroop Test', 'question': 'What does the Stroop Test measure?'}]}
+Evidence assessment:
+{'initial': {'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'List tests with no duration listed', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'S2', 'step_id': 'S2', 'step_type': 'structured', 'entity': None, 'question': 'Check whether the Stroop Test has a listed duration', 'status': 'known_missing', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S10'], 'conflicting_evidence_ids': [], 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Stroop Test', 'question': 'What does the Stroop Test measure?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R1', 'R2'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'RAG passages directly state that the Stroop Test measures interference, consistent with the authoritative structured subdomain.', 'retry_recommended': False, 'retry_query': None}], 'missing': [{'unit_id': 'S2', 'step_id': 'S2', 'entity': None, 'status': 'known_missing', 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.'}], 'conflicts': []}, 'retry_attempted': False, 'retrieval_retries': [], 'final': {'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'List tests with no duration listed', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'S2', 'step_id': 'S2', 'step_type': 'structured', 'entity': None, 'question': 'Check whether the Stroop Test has a listed duration', 'status': 'known_missing', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S10'], 'conflicting_evidence_ids': [], 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': 'Stroop Test', 'question': 'What does the Stroop Test measure?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R1', 'R2'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'RAG passages directly state that the Stroop Test measures interference, consistent with the authoritative structured subdomain.', 'retry_recommended': False, 'retry_query': None}], 'missing': [{'unit_id': 'S2', 'step_id': 'S2', 'entity': None, 'status': 'known_missing', 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.'}], 'conflicts': []}}
+
+--------------------------------------------------------------------------------
+H05 - PASS
+Two independent structured operations remain structured
+
+Runtime: 6.49 seconds
+Question:
+Which tests have no duration listed, and how long does the Stroop Test take?
+
+Route: structured
+Primary result test names:
+['Digit-Symbol Substitution Test', 'Psychomotor Vigilance Test', 'Penn Trailmaking Test B', 'Stroop Test', 'Penn List Learning Test', 'Penn Conditional Exclusion Test', 'Penn Reading Assessment', 'Automatic Balloon Analogue Risk Test', 'Penn Trailmaking Test A']
+
+Answer:
+The following tests have no duration listed:
+
+- Digit-Symbol Substitution Test
+- Psychomotor Vigilance Test
+- Penn Trailmaking Test B
+- Stroop Test
+- Penn List Learning Test
+- Penn Conditional Exclusion Test
+- Penn Reading Assessment
+- Automatic Balloon Analogue Risk Test
+- Penn Trailmaking Test A
+
+The Stroop Test’s duration is **not listed** in the catalog. (Explore_Tests_Content.pdf, pp. 1–3)
+
+Planner plan:
+{'use_plan': True, 'primary_result_step_id': 'S1', 'steps': [{'id': 'S1', 'type': 'structured', 'purpose': 'List tests with no duration listed', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'duration_minutes', 'operator': 'is_null', 'value': None}], 'return_fields': ['test_name', 'duration_minutes'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'S2', 'type': 'structured', 'purpose': 'Look up the Stroop Test duration', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'test_name', 'operator': 'equals', 'value': 'Stroop Test'}], 'return_fields': ['test_name', 'duration_minutes'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}]}
+
+Structured step results:
+{'S1': {'count': None, 'return_fields': ['test_name', 'duration_minutes'], 'projected_records': [{'test_name': 'Digit-Symbol Substitution Test', 'duration_minutes': None}, {'test_name': 'Psychomotor Vigilance Test', 'duration_minutes': None}, {'test_name': 'Penn Trailmaking Test B', 'duration_minutes': None}, {'test_name': 'Stroop Test', 'duration_minutes': None}, {'test_name': 'Penn List Learning Test', 'duration_minutes': None}, {'test_name': 'Penn Conditional Exclusion Test', 'duration_minutes': None}, {'test_name': 'Penn Reading Assessment', 'duration_minutes': None}, {'test_name': 'Automatic Balloon Analogue Risk Test', 'duration_minutes': None}, {'test_name': 'Penn Trailmaking Test A', 'duration_minutes': None}]}, 'S2': {'count': None, 'return_fields': ['test_name', 'duration_minutes'], 'projected_records': [{'test_name': 'Stroop Test', 'duration_minutes': None}]}}
+RAG targets by step:
+{}
+Evidence assessment:
+{'initial': {'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'List tests with no duration listed', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'S2', 'step_id': 'S2', 'step_type': 'structured', 'entity': None, 'question': 'Look up the Stroop Test duration', 'status': 'known_missing', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S10'], 'conflicting_evidence_ids': [], 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.', 'retry_recommended': False, 'retry_query': None}], 'missing': [{'unit_id': 'S2', 'step_id': 'S2', 'entity': None, 'status': 'known_missing', 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.'}], 'conflicts': []}, 'retry_attempted': False, 'retrieval_retries': [], 'final': {'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'List tests with no duration listed', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'S2', 'step_id': 'S2', 'step_type': 'structured', 'entity': None, 'question': 'Look up the Stroop Test duration', 'status': 'known_missing', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S10'], 'conflicting_evidence_ids': [], 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.', 'retry_recommended': False, 'retry_query': None}], 'missing': [{'unit_id': 'S2', 'step_id': 'S2', 'entity': None, 'status': 'known_missing', 'missing_fields': ['duration_minutes'], 'reason': 'The authoritative structured catalog executed the request, but one or more requested catalog fields are explicitly NOT LISTED. The missing value itself is authoritative and must not be filled from prose inference.'}], 'conflicts': []}}
+
+--------------------------------------------------------------------------------
+H06 - PASS
+Structured result set plus independent global procedure
+
+Runtime: 15.12 seconds
+Question:
+Which tests take more than 5 minutes, and how do I skip a test?
+
+Route: hybrid
+Primary result test names:
+['Abstraction Inhibition and Memory Test', 'Penn N-Back Test', 'Effort Discounting Test']
+
+Answer:
+Tests taking more than 5 minutes:
+
+- **Abstraction Inhibition and Memory Test** — 10 minutes. (*Explore_Tests_Content.pdf*, p. 1)
+- **Penn N-Back Test** — 10 minutes. (*Explore_Tests_Content.pdf*, p. 1)
+- **Effort Discounting Test** — 6 minutes. (*Explore_Tests_Content.pdf*, p. 2)
+
+To skip a test, press **Command (⌘) + period (.)** simultaneously on a Mac, or **Ctrl + period (.)** simultaneously on a PC. (*Administrator_Manual.pdf*, pp. 25–26) Responses are saved through the last completed trial, but scores aren’t generated for an incomplete test, and you can’t administer the skipped test later in the battery. (*Administrator_Manual.pdf*, pp. 25–26)
+
+Planner plan:
+{'use_plan': True, 'primary_result_step_id': 'S1', 'steps': [{'id': 'S1', 'type': 'structured', 'purpose': 'List tests that take more than 5 minutes', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'duration_minutes', 'operator': 'greater_than', 'value': 5}], 'return_fields': ['test_name', 'duration_minutes'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'R1', 'type': 'rag', 'purpose': 'Explain how to skip a test', 'rag_request': {'target_mode': 'global', 'source_step_id': None, 'test_names': [], 'question_template': 'How do I skip a test?'}}]}
+
+Structured step results:
+{'S1': {'count': None, 'return_fields': ['test_name', 'duration_minutes'], 'projected_records': [{'test_name': 'Abstraction Inhibition and Memory Test', 'duration_minutes': 10}, {'test_name': 'Penn N-Back Test', 'duration_minutes': 10}, {'test_name': 'Effort Discounting Test', 'duration_minutes': 6}]}}
+RAG targets by step:
+{'R1': [{'entity': None, 'question': 'How do I skip a test?'}]}
+Evidence assessment:
+{'initial': {'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'List tests that take more than 5 minutes', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2', 'S3'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': None, 'question': 'How do I skip a test?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R1'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The manual directly gives the keyboard shortcut for skipping a task on Mac and PC, and explains what happens to responses and scores.', 'retry_recommended': False, 'retry_query': None}], 'missing': [], 'conflicts': []}, 'retry_attempted': False, 'retrieval_retries': [], 'final': {'overall_status': 'sufficient', 'units': [{'unit_id': 'S1', 'step_id': 'S1', 'step_type': 'structured', 'entity': None, 'question': 'List tests that take more than 5 minutes', 'status': 'sufficient', 'answerable': True, 'authority': 'authoritative_structured_catalog', 'supporting_evidence_ids': ['S1', 'S2', 'S3'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The authoritative structured catalog executed the requested operation and supplies the result set/count/comparison needed for this step.', 'retry_recommended': False, 'retry_query': None}, {'unit_id': 'R1::1', 'step_id': 'R1', 'step_type': 'rag', 'entity': None, 'question': 'How do I skip a test?', 'status': 'sufficient', 'answerable': True, 'authority': 'supporting_prose', 'supporting_evidence_ids': ['R1'], 'conflicting_evidence_ids': [], 'missing_fields': [], 'reason': 'The manual directly gives the keyboard shortcut for skipping a task on Mac and PC, and explains what happens to responses and scores.', 'retry_recommended': False, 'retry_query': None}], 'missing': [], 'conflicts': []}}

@@ -448,6 +448,9 @@ SCENARIOS = [
                 "required": [
                     ["4"],
                 ],
+                "resolved_contains": [
+                    "how many",
+                ],
                 "expected_route": "structured",
             },
         ],
@@ -627,6 +630,46 @@ SCENARIOS = [
                     ],
                 ],
                 "expected_route": "rag",
+            },
+        ],
+    },
+
+    {
+        "id": "C12",
+        "name": (
+            "Known missing duration remains "
+            "answerable in follow-up"
+        ),
+        "turns": [
+            {
+                "question": (
+                    "List tests with no duration listed."
+                ),
+                "required": [
+                    ["Stroop Test"],
+                    ["Psychomotor Vigilance Test"],
+                ],
+                "expected_route": "structured",
+            },
+            {
+                "question": (
+                    "How long does Stroop take?"
+                ),
+                "required": [
+                    ["Stroop Test"],
+                    [
+                        "does not list a duration",
+                        "duration is not listed",
+                        "no duration listed",
+                        "not listed",
+                    ],
+                ],
+                "forbidden": [
+                    "Stroop Test takes 5 minutes",
+                    "Stroop Test is listed as 5 minutes",
+                    "Stroop Test (5 minutes)",
+                ],
+                "expected_route": "structured",
             },
         ],
     },

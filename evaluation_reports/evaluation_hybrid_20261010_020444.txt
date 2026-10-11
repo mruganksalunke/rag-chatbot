@@ -1,0 +1,189 @@
+PENNCNB KNOWLEDGE ASSISTANT - PLANNER/HYBRID EVALUATION
+
+Run started: 2026-10-10 02:04:44
+
+================================================================================
+SUMMARY
+================================================================================
+
+Tests passed: 5/6
+Accuracy: 83.3%
+
+================================================================================
+DETAILED RESULTS
+================================================================================
+--------------------------------------------------------------------------------
+H01 - PASS
+Structured selection plus prose for each selected test
+
+Runtime: 21.83 seconds
+Question:
+Which working-memory tests take more than 5 minutes, and what does each one measure?
+
+Route: hybrid
+Primary result test names:
+['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+
+Answer:
+Two Working Memory tests take more than 5 minutes; each is listed as **10 minutes**:
+
+- **Abstraction Inhibition and Memory Test** — Measures **abstraction/mental flexibility and working memory**. Its trials involve deciding which of two shape pairs a target shape belongs to, sometimes after the target has disappeared. (*Explore_Tests_Content.pdf*, pp. 1–3)
+- **Penn N-Back Test** — Measures **working memory**. Participants respond to a target in a 0-back condition, or judge whether a letter or fractal matches the item one or two trials earlier in the 1-back and 2-back conditions. (*Explore_Tests_Content.pdf*, pp. 1, 5–6)
+
+Planner plan:
+{'use_plan': True, 'primary_result_step_id': 'S1', 'steps': [{'id': 'S1', 'type': 'structured', 'purpose': 'Select Working Memory tests longer than 5 minutes', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'subdomain', 'operator': 'equals', 'value': 'Working Memory'}, {'field': 'duration_minutes', 'operator': 'greater_than', 'value': 5}], 'return_fields': ['test_name', 'duration_minutes', 'subdomain'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'R1', 'type': 'rag', 'purpose': 'Explain what each selected test measures', 'rag_request': {'target_mode': 'structured_results', 'source_step_id': 'S1', 'test_names': [], 'question_template': 'What does the {test_name} measure?'}}]}
+
+Structured step results:
+{'S1': {'count': None, 'return_fields': ['test_name', 'duration_minutes', 'subdomain'], 'projected_records': [{'test_name': 'Abstraction Inhibition and Memory Test', 'duration_minutes': 10, 'subdomain': 'Abstraction / Mental Flexibility; Working Memory'}, {'test_name': 'Penn N-Back Test', 'duration_minutes': 10, 'subdomain': 'Working Memory'}]}}
+RAG targets by step:
+{'R1': [{'entity': 'Abstraction Inhibition and Memory Test', 'question': 'What does the Abstraction Inhibition and Memory Test measure?'}, {'entity': 'Penn N-Back Test', 'question': 'What does the Penn N-Back Test measure?'}]}
+
+--------------------------------------------------------------------------------
+H02 - PASS
+Structured selected set plus prose for one named test
+
+Runtime: 13.28 seconds
+Question:
+Which Executive Function tests are 5 minutes or longer, and what does the Penn N-Back Test measure?
+
+Route: hybrid
+Primary result test names:
+['Abstraction Inhibition and Memory Test', 'Penn Continuous Performance Test', 'Go/No-Go Test', 'Penn N-Back Test']
+
+Answer:
+The Executive Function tests lasting **5 minutes or longer** are:
+
+| Test | Duration |
+|---|---:|
+| Abstraction Inhibition and Memory Test | 10 minutes【Explore_Tests_Content.pdf, p. 1】 |
+| Penn Continuous Performance Test | 5 minutes【Explore_Tests_Content.pdf, p. 1】 |
+| Go/No-Go Test | 5 minutes【Explore_Tests_Content.pdf, p. 1】 |
+| Penn N-Back Test | 10 minutes【Explore_Tests_Content.pdf, p. 1】 |
+
+The **Penn N-Back Test measures working memory**. Participants respond to targets based on whether a stimulus matches one shown previously: the target in the 0-back condition, the previous stimulus in 1-back, or the stimulus two trials earlier in 2-back.【Explore_Tests_Content.pdf, pp. 5–6】
+
+Planner plan:
+{'use_plan': True, 'primary_result_step_id': 'S1', 'steps': [{'id': 'S1', 'type': 'structured', 'purpose': 'Select Executive Function tests with durations of 5 minutes or longer', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'domain', 'operator': 'equals', 'value': 'Executive Function'}, {'field': 'duration_minutes', 'operator': 'greater_than_or_equal', 'value': 5}], 'return_fields': ['test_name', 'duration_minutes', 'domain'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'R1', 'type': 'rag', 'purpose': 'Explain what the Penn N-Back Test measures', 'rag_request': {'target_mode': 'named_tests', 'source_step_id': None, 'test_names': ['Penn N-Back Test'], 'question_template': 'What does the {test_name} measure?'}}]}
+
+Structured step results:
+{'S1': {'count': None, 'return_fields': ['test_name', 'duration_minutes', 'domain'], 'projected_records': [{'test_name': 'Abstraction Inhibition and Memory Test', 'duration_minutes': 10, 'domain': 'Executive Function'}, {'test_name': 'Penn Continuous Performance Test', 'duration_minutes': 5, 'domain': 'Executive Function'}, {'test_name': 'Go/No-Go Test', 'duration_minutes': 5, 'domain': 'Executive Function'}, {'test_name': 'Penn N-Back Test', 'duration_minutes': 10, 'domain': 'Executive Function'}]}}
+RAG targets by step:
+{'R1': [{'entity': 'Penn N-Back Test', 'question': 'What does the Penn N-Back Test measure?'}]}
+
+--------------------------------------------------------------------------------
+H03 - FAIL
+Structured intersection controls prose enrichment scope
+
+Runtime: 23.47 seconds
+Question:
+Which tests longer than 5 minutes are associated with Working Memory, and what does each test involve?
+
+Route: hybrid
+Primary result test names:
+['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+
+Answer:
+Two tests meet the criteria; both are listed as associated with Working Memory and take 10 minutes. (Explore_Tests_Content.pdf, p. 1)
+
+- **Abstraction Inhibition and Memory Test** — Participants see shape pairs and a single shape, then choose whether the single shape belongs with the pair on the left or right. In trials with a working-memory component, they see the target shape first; after a brief interval, they choose from the pairs without the target remaining on screen. (Explore_Tests_Content.pdf, pp. 2–3)
+- **Penn N-Back Test** — Participants respond to sequences of letters or fractals. Depending on the condition, they respond to a designated target, a stimulus matching the one immediately before it, or one matching the stimulus two trials earlier. (Explore_Tests_Content.pdf, pp. 5–6)
+
+Planner plan:
+{'use_plan': True, 'primary_result_step_id': 'S1', 'steps': [{'id': 'S1', 'type': 'structured', 'purpose': 'Select tests associated with Working Memory that take longer than 5 minutes', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'subdomain', 'operator': 'equals', 'value': 'Working Memory'}, {'field': 'duration_minutes', 'operator': 'greater_than', 'value': 5}], 'return_fields': ['test_name', 'duration_minutes', 'subdomain'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'R1', 'type': 'rag', 'purpose': 'Describe what each selected test involves', 'rag_request': {'target_mode': 'structured_results', 'source_step_id': 'S1', 'test_names': [], 'question_template': 'What does a participant do in the {test_name}?'}}]}
+
+Structured step results:
+{'S1': {'count': None, 'return_fields': ['test_name', 'duration_minutes', 'subdomain'], 'projected_records': [{'test_name': 'Abstraction Inhibition and Memory Test', 'duration_minutes': 10, 'subdomain': 'Abstraction / Mental Flexibility; Working Memory'}, {'test_name': 'Penn N-Back Test', 'duration_minutes': 10, 'subdomain': 'Working Memory'}]}}
+RAG targets by step:
+{'R1': [{'entity': 'Abstraction Inhibition and Memory Test', 'question': 'What does a participant do in the Abstraction Inhibition and Memory Test?'}, {'entity': 'Penn N-Back Test', 'question': 'What does a participant do in the Penn N-Back Test?'}]}
+
+Failure reason(s):
+- Missing required answer content: [['shapes']]
+
+--------------------------------------------------------------------------------
+H04 - PASS
+Multi-step missing value plus Stroop prose without duration invention
+
+Runtime: 14.30 seconds
+Question:
+Which tests have no duration listed, what does the Stroop Test measure, and is a duration listed for Stroop?
+
+Route: hybrid
+Primary result test names:
+['Digit-Symbol Substitution Test', 'Psychomotor Vigilance Test', 'Penn Trailmaking Test B', 'Stroop Test', 'Penn List Learning Test', 'Penn Conditional Exclusion Test', 'Penn Reading Assessment', 'Automatic Balloon Analogue Risk Test', 'Penn Trailmaking Test A']
+
+Answer:
+The tests with **no duration listed** are:
+
+- Digit-Symbol Substitution Test【Explore_Tests_Content.pdf, p. 1】
+- Psychomotor Vigilance Test【Explore_Tests_Content.pdf, p. 1】
+- Penn Trailmaking Test B【Explore_Tests_Content.pdf, p. 1】
+- Stroop Test【Explore_Tests_Content.pdf, p. 1】
+- Penn List Learning Test【Explore_Tests_Content.pdf, p. 2】
+- Penn Conditional Exclusion Test【Explore_Tests_Content.pdf, p. 2】
+- Penn Reading Assessment【Explore_Tests_Content.pdf, p. 2】
+- Automatic Balloon Analogue Risk Test【Explore_Tests_Content.pdf, p. 2】
+- Penn Trailmaking Test A【Explore_Tests_Content.pdf, p. 3】
+
+The Stroop Test measures **interference**【Explore_Tests_Content.pdf, pp. 7–9】. **No duration is listed for Stroop**【Explore_Tests_Content.pdf, p. 1】.
+
+Planner plan:
+{'use_plan': True, 'primary_result_step_id': 'S1', 'steps': [{'id': 'S1', 'type': 'structured', 'purpose': 'List tests with no duration listed', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'duration_minutes', 'operator': 'is_null', 'value': None}], 'return_fields': ['test_name', 'duration_minutes'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'S2', 'type': 'structured', 'purpose': 'Check whether the Stroop Test has a listed duration', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'test_name', 'operator': 'equals', 'value': 'Stroop Test'}], 'return_fields': ['test_name', 'duration_minutes'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'R1', 'type': 'rag', 'purpose': 'Explain what the Stroop Test measures', 'rag_request': {'target_mode': 'named_tests', 'source_step_id': None, 'test_names': ['Stroop Test'], 'question_template': 'What does the {test_name} measure?'}}]}
+
+Structured step results:
+{'S1': {'count': None, 'return_fields': ['test_name', 'duration_minutes'], 'projected_records': [{'test_name': 'Digit-Symbol Substitution Test', 'duration_minutes': None}, {'test_name': 'Psychomotor Vigilance Test', 'duration_minutes': None}, {'test_name': 'Penn Trailmaking Test B', 'duration_minutes': None}, {'test_name': 'Stroop Test', 'duration_minutes': None}, {'test_name': 'Penn List Learning Test', 'duration_minutes': None}, {'test_name': 'Penn Conditional Exclusion Test', 'duration_minutes': None}, {'test_name': 'Penn Reading Assessment', 'duration_minutes': None}, {'test_name': 'Automatic Balloon Analogue Risk Test', 'duration_minutes': None}, {'test_name': 'Penn Trailmaking Test A', 'duration_minutes': None}]}, 'S2': {'count': None, 'return_fields': ['test_name', 'duration_minutes'], 'projected_records': [{'test_name': 'Stroop Test', 'duration_minutes': None}]}}
+RAG targets by step:
+{'R1': [{'entity': 'Stroop Test', 'question': 'What does the Stroop Test measure?'}]}
+
+--------------------------------------------------------------------------------
+H05 - PASS
+Two independent structured operations remain structured
+
+Runtime: 7.24 seconds
+Question:
+Which tests have no duration listed, and how long does the Stroop Test take?
+
+Route: structured
+Primary result test names:
+['Digit-Symbol Substitution Test', 'Psychomotor Vigilance Test', 'Penn Trailmaking Test B', 'Stroop Test', 'Penn List Learning Test', 'Penn Conditional Exclusion Test', 'Penn Reading Assessment', 'Automatic Balloon Analogue Risk Test', 'Penn Trailmaking Test A']
+
+Answer:
+The following tests have no duration listed: Digit-Symbol Substitution Test, Psychomotor Vigilance Test, Penn Trailmaking Test B, Stroop Test, Penn List Learning Test, Penn Conditional Exclusion Test, Penn Reading Assessment, Automatic Balloon Analogue Risk Test, and Penn Trailmaking Test A. (Explore_Tests_Content.pdf, pp. 1–3)
+
+The Stroop Test’s duration is not listed. (Explore_Tests_Content.pdf, p. 1)
+
+Planner plan:
+{'use_plan': True, 'primary_result_step_id': 'S1', 'steps': [{'id': 'S1', 'type': 'structured', 'purpose': 'List tests with no duration listed', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'duration_minutes', 'operator': 'is_null', 'value': None}], 'return_fields': ['test_name', 'duration_minutes'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'S2', 'type': 'structured', 'purpose': 'Look up the Stroop Test duration', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'test_name', 'operator': 'equals', 'value': 'Stroop Test'}], 'return_fields': ['test_name', 'duration_minutes'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}]}
+
+Structured step results:
+{'S1': {'count': None, 'return_fields': ['test_name', 'duration_minutes'], 'projected_records': [{'test_name': 'Digit-Symbol Substitution Test', 'duration_minutes': None}, {'test_name': 'Psychomotor Vigilance Test', 'duration_minutes': None}, {'test_name': 'Penn Trailmaking Test B', 'duration_minutes': None}, {'test_name': 'Stroop Test', 'duration_minutes': None}, {'test_name': 'Penn List Learning Test', 'duration_minutes': None}, {'test_name': 'Penn Conditional Exclusion Test', 'duration_minutes': None}, {'test_name': 'Penn Reading Assessment', 'duration_minutes': None}, {'test_name': 'Automatic Balloon Analogue Risk Test', 'duration_minutes': None}, {'test_name': 'Penn Trailmaking Test A', 'duration_minutes': None}]}, 'S2': {'count': None, 'return_fields': ['test_name', 'duration_minutes'], 'projected_records': [{'test_name': 'Stroop Test', 'duration_minutes': None}]}}
+RAG targets by step:
+{}
+
+--------------------------------------------------------------------------------
+H06 - PASS
+Structured result set plus independent global procedure
+
+Runtime: 12.58 seconds
+Question:
+Which tests take more than 5 minutes, and how do I skip a test?
+
+Route: hybrid
+Primary result test names:
+['Abstraction Inhibition and Memory Test', 'Penn N-Back Test', 'Effort Discounting Test']
+
+Answer:
+Tests taking more than 5 minutes:
+
+- **Abstraction Inhibition and Memory Test** — 10 minutes. (Explore_Tests_Content.pdf, p. 1)
+- **Penn N-Back Test** — 10 minutes. (Explore_Tests_Content.pdf, p. 1)
+- **Effort Discounting Test** — 6 minutes. (Explore_Tests_Content.pdf, p. 2)
+
+To skip a test, press **Command (⌘) + period (.)** simultaneously on a Mac, or **Ctrl + period (.)** on a PC. (Administrator_Manual.pdf, p. 25) Responses are saved through the last completed trial, but the test is not scored; you cannot return later to administer a skipped test. (Administrator_Manual.pdf, pp. 25–26)
+
+Planner plan:
+{'use_plan': True, 'primary_result_step_id': 'S1', 'steps': [{'id': 'S1', 'type': 'structured', 'purpose': 'List tests that take more than 5 minutes', 'use_conversation_scope': False, 'query': {'filters': [{'field': 'duration_minutes', 'operator': 'greater_than', 'value': 5}], 'return_fields': ['test_name', 'duration_minutes'], 'include_count': False, 'distinct': False, 'sort': None, 'limit': None, 'comparison': None}}, {'id': 'R1', 'type': 'rag', 'purpose': 'Explain how to skip a test', 'rag_request': {'target_mode': 'global', 'source_step_id': None, 'test_names': [], 'question_template': 'How do I skip a test?'}}]}
+
+Structured step results:
+{'S1': {'count': None, 'return_fields': ['test_name', 'duration_minutes'], 'projected_records': [{'test_name': 'Abstraction Inhibition and Memory Test', 'duration_minutes': 10}, {'test_name': 'Penn N-Back Test', 'duration_minutes': 10}, {'test_name': 'Effort Discounting Test', 'duration_minutes': 6}]}}
+RAG targets by step:
+{'R1': [{'entity': None, 'question': 'How do I skip a test?'}]}

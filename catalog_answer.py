@@ -438,6 +438,130 @@ def requested_value_is_missing(result):
     return False
 
 
+def format_known_missing_result(result):
+    """
+    Format an authoritative structured NULL as an answerable fact.
+
+    A missing catalog value is not the same as a failed retrieval.
+    For authoritative fields such as duration_minutes, domain, and
+    subdomain, NULL means the catalog does not list that value.
+    """
+
+    projected_records = result.get(
+        "projected_records",
+        [],
+    )
+
+    return_fields = result.get(
+        "return_fields",
+        [],
+    )
+
+    if len(projected_records) != 1:
+        return None
+
+    projected = projected_records[0]
+    records = result.get(
+        "records",
+        [],
+    )
+
+    test_name = projected.get(
+        "test_name"
+    )
+
+    if (
+        not test_name
+        and records
+    ):
+        test_name = records[0].get(
+            "test_name"
+        )
+
+    missing_fields = [
+        field
+        for field in return_fields
+        if (
+            field != "test_name"
+            and projected.get(field)
+            is None
+        )
+    ]
+
+    if not missing_fields:
+        return None
+
+    if (
+        test_name
+        and missing_fields
+        == ["duration_minutes"]
+    ):
+        answer = (
+            "The PennCNB Explore Tests catalog "
+            "does not list a duration for "
+            f"the {test_name}."
+        )
+
+    elif (
+        test_name
+        and missing_fields
+        == ["domain"]
+    ):
+        answer = (
+            "The PennCNB Explore Tests catalog "
+            "does not list a domain for "
+            f"the {test_name}."
+        )
+
+    elif (
+        test_name
+        and missing_fields
+        == ["subdomain"]
+    ):
+        answer = (
+            "The PennCNB Explore Tests catalog "
+            "does not list a subdomain for "
+            f"the {test_name}."
+        )
+
+    else:
+        labels = [
+            (
+                "duration"
+                if field
+                == "duration_minutes"
+                else field.replace("_", " ")
+            )
+            for field in missing_fields
+        ]
+
+        missing_text = format_english_list(
+            labels
+        )
+
+        if test_name:
+            answer = (
+                "The PennCNB Explore Tests catalog "
+                f"does not list {missing_text} for "
+                f"the {test_name}."
+            )
+        else:
+            answer = (
+                "The PennCNB Explore Tests catalog "
+                f"does not list {missing_text} for "
+                "the requested test."
+            )
+
+    citation = format_sources(
+        records
+    )
+
+    if citation:
+        answer += f" {citation}"
+
+    return answer
+
+
 def format_single_test_result(
     projected_record,
     return_fields
@@ -767,7 +891,9 @@ def format_catalog_result(
     if requested_value_is_missing(
         result
     ):
-        return None
+        return format_known_missing_result(
+            result
+        )
 
     if not records:
         if scoped:

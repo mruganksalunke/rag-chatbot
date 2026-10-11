@@ -1,4 +1,5 @@
 import os
+import re
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -12,6 +13,22 @@ from catalog import tests
 
 from catalog_answer import (
     get_catalog_attempt,
+)
+
+from catalog_router import (
+    route_hybrid_question,
+)
+
+from query_planner import (
+    route_multi_need_question,
+)
+
+from planned_answer import (
+    answer_planned_question,
+)
+
+from hybrid_answer import (
+    answer_hybrid_question,
 )
 
 from context_resolver import (
@@ -194,6 +211,44 @@ def get_result_test_names(
     return names
 
 
+def split_evidence_units(text):
+    """
+    Present retrieved PDF text as small sentence-like evidence units.
+
+    This does not change retrieval or remove text. It only makes
+    extraction boundaries visible to the answerer and verifier so a
+    qualifier from one sentence is less likely to be attached to the
+    next list item or instruction after PDF extraction has flattened
+    the page.
+    """
+
+    if not text:
+        return []
+
+    normalized = re.sub(
+        r"\s+",
+        " ",
+        str(text),
+    ).strip()
+
+    if not normalized:
+        return []
+
+    # Deliberately conservative: split only at ordinary sentence
+    # endings followed by what looks like the beginning of a new
+    # sentence. Every character remains represented in the context.
+    units = re.split(
+        r'(?<=[.!?])\s+(?=["“‘\'\(]*[A-Z0-9])',
+        normalized,
+    )
+
+    return [
+        unit.strip()
+        for unit in units
+        if unit.strip()
+    ]
+
+
 def format_context(results):
     context_blocks = []
 
@@ -205,13 +260,31 @@ def format_context(results):
             get_page_display(result)
         )
 
+        units = split_evidence_units(
+            result.get(
+                "text",
+                "",
+            )
+        )
+
+        if units:
+            unit_text = "\n".join(
+                f"[{i}.{j}] {unit}"
+                for j, unit in enumerate(
+                    units,
+                    start=1,
+                )
+            )
+        else:
+            unit_text = "[no text]"
+
         block = (
             f"SOURCE {i}\n"
             f"Document: {result['source']}\n"
             f"Pages: {page_display}\n"
             f"Chunk: {result['chunk']}\n"
-            f"Text:\n"
-            f"{result['text']}"
+            "Evidence units:\n"
+            f"{unit_text}"
         )
 
         context_blocks.append(
@@ -653,7 +726,42 @@ Rules:
       supported contact method/team. Do not automatically append
       support-ticket fields unless the user asks what to include.
 
-24. Answer directly and concisely.
+24. EVIDENCE-UNIT / MODIFIER FIDELITY:
+
+    Retrieved passages are displayed as numbered evidence units to make
+    sentence boundaries visible after PDF extraction. Adjacent evidence
+    units are NOT automatically one instruction.
+
+    A modifier or qualifier such as exactly, only, must, before, after,
+    within a time limit, or under a condition may be applied to a field,
+    list item, or action only when the source grammar clearly attaches
+    that modifier to the same field, item, or action.
+
+    Do not carry a qualifier from one evidence unit onto a neighboring
+    field or instruction merely because they are close together.
+
+25. PROCEDURAL CONSEQUENCE COMPLETENESS:
+
+    For a HOW/procedure question, provide the directly supported action
+    needed to perform the procedure. If the same directly relevant
+    procedure also states a material immediate consequence, limitation,
+    or irreversible outcome that changes what the user should understand
+    about performing that action, include it concisely.
+
+    Do not omit a material consequence merely to make the answer shorter,
+    but do not append unrelated downstream details.
+
+26. LINK / DESTINATION FIDELITY:
+
+    Distinguish a direct URL for the destination the user requested from
+    a general site URL that can be used to navigate to that destination.
+
+    If the sources establish only a main site plus a menu/navigation path,
+    say that no direct destination URL is established and then provide the
+    supported navigation path. Do not label the main site itself as the
+    direct destination link.
+
+27. Answer directly and concisely.
 """
 
 
@@ -956,10 +1064,33 @@ VERIFICATION RULES:
    support-ticket field requirements unless the user asks what to
    include in the ticket.
 
-9. A concise answer does not need to repeat every irrelevant detail.
-   Do not demand unnecessary completeness.
+9. PROCEDURAL CONSEQUENCE COMPLETENESS:
+   For HOW/procedure questions, check the directly relevant procedure
+   evidence for material immediate consequences, limitations, or
+   irreversible outcomes. If such a consequence changes what performing
+   the action means and the draft omits it, return REVISE. Do not require
+   unrelated downstream details.
 
-10. If the draft is already the standard refusal, mark PASS unless the
+10. MODIFIER ATTACHMENT:
+    A qualifier such as exactly, only, must, timing, or another condition
+    is supported only if the source grammar clearly attaches it to the
+    same field, list item, or action. Adjacency across evidence-unit
+    boundaries is not enough. If the draft transfers a qualifier from a
+    neighboring instruction, return REVISE and instruct the answerer to
+    remove that qualifier.
+
+11. LINK / DESTINATION FIDELITY:
+    A general website URL is not automatically a direct link to a
+    requested support page, team, form, or other destination. If the
+    evidence provides a main site and a navigation item but no direct
+    destination URL, the draft may give the main site plus navigation,
+    but it must not describe the main-site URL as the direct destination
+    link.
+
+12. A concise answer does not need to repeat every irrelevant detail.
+    Do not demand unnecessary completeness.
+
+13. If the draft is already the standard refusal, mark PASS unless the
     retrieved sources actually contain a direct answer to the user's
     exact question.
 
@@ -1189,6 +1320,10 @@ def process_question(
             "catalog_attempt": None,
             "evidence": [],
             "answer_verification": None,
+            "planner_plan": None,
+            "planned_result": None,
+            "hybrid_plan": None,
+            "hybrid_result": None,
         }
 
     resolved_question = resolution[
@@ -1199,105 +1334,208 @@ def process_question(
         "scope_test_names"
     ]
 
-    catalog_attempt = get_catalog_attempt(
+    planner_plan = route_multi_need_question(
         resolved_question,
         scope_test_names=(
             scope_test_names
         ),
     )
 
+    planned_result = None
+    catalog_attempt = None
     evidence = []
     answer_verification = None
+    hybrid_plan = None
+    hybrid_result = None
 
-    if (
-        catalog_attempt[
-            "answer"
-        ]
-        is not None
+    if planner_plan.get(
+        "use_plan"
     ):
-        answer = catalog_attempt[
+        planned_result = answer_planned_question(
+            resolved_question,
+            planner_plan,
+            retrieve_fn=(
+                retrieve_evidence
+            ),
+            scope_test_names=(
+                scope_test_names
+            ),
+        )
+
+        answer = planned_result[
             "answer"
         ]
-
-        route = "structured"
-
-        result_test_names = (
-            get_result_test_names(
-                catalog_attempt
-            )
+        route = planned_result[
+            "route"
+        ]
+        evidence = planned_result[
+            "rag_evidence"
+        ]
+        answer_verification = planned_result[
+            "answer_verification"
+        ]
+        result_test_names = list(
+            planned_result[
+                "primary_result_test_names"
+            ]
         )
 
     else:
-        evidence = retrieve_evidence(
-            resolved_question
+        catalog_attempt = get_catalog_attempt(
+            resolved_question,
+            scope_test_names=(
+                scope_test_names
+            ),
         )
 
-        require_explicit = (
+        if (
             catalog_attempt[
-                "use_catalog"
+                "answer"
             ]
-            and catalog_attempt[
-                "missing_requested_value"
+            is not None
+        ):
+            answer = catalog_attempt[
+                "answer"
             ]
-        )
 
-        if require_explicit:
-            explicit_support = (
-                evidence_explicitly_supports_answer(
-                    resolved_question,
-                    evidence,
+            route = "structured"
+
+            result_test_names = (
+                get_result_test_names(
+                    catalog_attempt
                 )
             )
-
-            if not explicit_support:
-                answer = REFUSAL_TEXT
-                answer_verification = {
-                    "final_decision": (
-                        "REFUSE_STRUCTURED_VALUE_PRECHECK"
-                    ),
-                    "checks": [],
-                    "repair_attempted": False,
-                }
-            else:
-                (
-                    answer,
-                    answer_verification,
-                ) = generate_verified_answer(
-                    resolved_question,
-                    evidence,
-                    require_explicit_entity_value=True,
-                )
-
-            route = "structured_to_rag"
 
         else:
-            (
-                answer,
-                answer_verification,
-            ) = generate_verified_answer(
-                resolved_question,
-                evidence,
-            )
+            # If the structured-only router could not answer the complete
+            # question, retain the v5 hybrid router as a backward-compatible
+            # fallback. The top-level planner handles decomposed questions
+            # first; this path still catches a mixed question if the planner
+            # conservatively declines it.
+            #
+            # We skip this for a known structured value that is simply
+            # missing, because the existing structured_to_rag fallback has
+            # stricter entity-value protections for that case.
+            if not catalog_attempt[
+                "use_catalog"
+            ]:
+                hybrid_plan = (
+                    route_hybrid_question(
+                        resolved_question,
+                        scope_test_names=(
+                            scope_test_names
+                        ),
+                    )
+                )
 
-            route = "rag"
+            if (
+                hybrid_plan
+                and hybrid_plan.get(
+                    "use_hybrid"
+                )
+            ):
+                hybrid_result = (
+                    answer_hybrid_question(
+                        resolved_question,
+                        hybrid_plan,
+                        retrieve_fn=(
+                            retrieve_evidence
+                        ),
+                        scope_test_names=(
+                            scope_test_names
+                        ),
+                    )
+                )
 
-        result_test_names = list(
-            scope_test_names
-        )
+                answer = hybrid_result[
+                    "answer"
+                ]
+                route = "hybrid"
+                evidence = hybrid_result[
+                    "rag_evidence"
+                ]
+                answer_verification = (
+                    hybrid_result[
+                        "answer_verification"
+                    ]
+                )
+                result_test_names = list(
+                    hybrid_result[
+                        "selected_test_names"
+                    ]
+                )
 
-        if not result_test_names:
-            result_test_names = (
-                detect_test_names(
+            else:
+                evidence = retrieve_evidence(
                     resolved_question
                 )
-            )
 
-        if not result_test_names:
-            result_test_names = (
-                detect_test_names(
-                    answer
+                require_explicit = (
+                    catalog_attempt[
+                        "use_catalog"
+                    ]
+                    and catalog_attempt[
+                        "missing_requested_value"
+                    ]
                 )
-            )
+
+                if require_explicit:
+                    explicit_support = (
+                        evidence_explicitly_supports_answer(
+                            resolved_question,
+                            evidence,
+                        )
+                    )
+
+                    if not explicit_support:
+                        answer = REFUSAL_TEXT
+                        answer_verification = {
+                            "final_decision": (
+                                "REFUSE_STRUCTURED_VALUE_PRECHECK"
+                            ),
+                            "checks": [],
+                            "repair_attempted": False,
+                        }
+                    else:
+                        (
+                            answer,
+                            answer_verification,
+                        ) = generate_verified_answer(
+                            resolved_question,
+                            evidence,
+                            require_explicit_entity_value=True,
+                        )
+
+                    route = "structured_to_rag"
+
+                else:
+                    (
+                        answer,
+                        answer_verification,
+                    ) = generate_verified_answer(
+                        resolved_question,
+                        evidence,
+                    )
+
+                    route = "rag"
+
+                result_test_names = list(
+                    scope_test_names
+                )
+
+                if not result_test_names:
+                    result_test_names = (
+                        detect_test_names(
+                            resolved_question
+                        )
+                    )
+
+                if not result_test_names:
+                    result_test_names = (
+                        detect_test_names(
+                            answer
+                        )
+                    )
 
     if session_state is not None:
         session_state.add_turn(
@@ -1330,10 +1568,14 @@ def process_question(
         "catalog_attempt": (
             catalog_attempt
         ),
+        "planner_plan": planner_plan,
+        "planned_result": planned_result,
         "evidence": evidence,
         "answer_verification": (
             answer_verification
         ),
+        "hybrid_plan": hybrid_plan,
+        "hybrid_result": hybrid_result,
     }
 
 

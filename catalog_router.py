@@ -7,6 +7,7 @@ from openai import OpenAI
 from catalog import (
     ALLOWED_OPERATORS,
     QUERYABLE_FIELDS,
+    canonicalize_test_name,
     execute_catalog_query,
     tests,
     validate_query,
@@ -510,6 +511,418 @@ USER QUESTION:
     return {
         "use_catalog": True,
         "query": query,
+    }
+
+
+# --------------------------------------------------
+# Hybrid structured + prose routing
+# --------------------------------------------------
+
+HYBRID_TARGET_MODES = {
+    "catalog_results",
+    "named_tests",
+    "global",
+}
+
+
+def hybrid_fallback():
+    return {
+        "use_hybrid": False,
+        "query": None,
+        "rag_request": None,
+    }
+
+
+def validate_hybrid_rag_request(rag_request):
+    """Validate the prose-enrichment plan produced by the router."""
+
+    if not isinstance(rag_request, dict):
+        return False
+
+    target_mode = rag_request.get("target_mode")
+    question_template = rag_request.get("question_template")
+    test_names = rag_request.get("test_names", [])
+
+    if target_mode not in HYBRID_TARGET_MODES:
+        return False
+
+    if not isinstance(question_template, str):
+        return False
+
+    question_template = question_template.strip()
+
+    if not question_template:
+        return False
+
+    if not isinstance(test_names, list):
+        return False
+
+    if target_mode in {"catalog_results", "named_tests"}:
+        if "{test_name}" not in question_template:
+            return False
+
+    if target_mode == "catalog_results" and test_names:
+        return False
+
+    if target_mode == "named_tests":
+        if not test_names:
+            return False
+
+        canonical_names = []
+
+        for value in test_names:
+            canonical = canonicalize_test_name(value)
+
+            if canonical is None:
+                return False
+
+            if canonical not in canonical_names:
+                canonical_names.append(canonical)
+
+        rag_request["test_names"] = canonical_names
+
+    if target_mode == "global":
+        if "{test_name}" in question_template:
+            return False
+
+        if test_names:
+            return False
+
+    return True
+
+
+def route_hybrid_question(
+    question,
+    scope_test_names=None,
+):
+    """
+    Detect questions that require BOTH authoritative catalog logic
+    and prose retrieval.
+
+    This function is intentionally separate from route_catalog_question
+    so the existing structured-only behavior remains backward-compatible.
+    """
+
+    scope_test_names = list(scope_test_names or [])
+
+    domain_text = "\n".join(
+        f"- {value}"
+        for value in DOMAINS
+    )
+
+    subdomain_text = "\n".join(
+        f"- {value}"
+        for value in SUBDOMAINS
+    )
+
+    test_name_text = "\n".join(
+        f"- {value}"
+        for value in TEST_NAMES
+    )
+
+    if scope_test_names:
+        scope_text = "\n".join(
+            f"- {value}"
+            for value in scope_test_names
+        )
+    else:
+        scope_text = "(none)"
+
+    prompt = f"""
+You are the hybrid routing component for the PennCNB Knowledge
+Assistant.
+
+Your job is NOT to answer the user's question.
+
+Decide whether the question requires BOTH:
+
+1. a structured query against the PennCNB Explore Tests catalog, AND
+2. prose retrieval from approved PennCNB documents.
+
+Use hybrid routing only when BOTH parts are genuinely necessary in
+the same user question.
+
+The structured catalog contains these factual fields:
+
+- test_name
+- domain
+- subdomain
+- duration_minutes
+
+CURRENT CONVERSATIONAL TEST SCOPE:
+
+{scope_text}
+
+VALID DOMAINS:
+
+{domain_text}
+
+VALID SUBDOMAINS:
+
+{subdomain_text}
+
+VALID TEST NAMES:
+
+{test_name_text}
+
+CATALOG QUERY SCHEMA:
+
+{{
+  "filters": [
+    {{
+      "field": "test_name | domain | subdomain | duration_minutes",
+      "operator": "equals | not_equals | greater_than | greater_than_or_equal | less_than | less_than_or_equal | contains | is_null | is_not_null",
+      "value": "string, number, or null"
+    }}
+  ],
+  "return_fields": [
+    "test_name | domain | subdomain | duration_minutes"
+  ],
+  "include_count": false,
+  "distinct": false,
+  "sort": null,
+  "limit": null,
+  "comparison": null
+}}
+
+RAG REQUEST SCHEMA:
+
+{{
+  "target_mode": "catalog_results | named_tests | global",
+  "test_names": [],
+  "question_template": "..."
+}}
+
+RAG TARGET RULES:
+
+- catalog_results:
+  Use when the prose request applies to EACH test selected by the
+  structured query. question_template MUST contain {{test_name}}.
+  test_names must be empty.
+
+- named_tests:
+  Use when the prose request applies only to one or more explicitly
+  named tests. question_template MUST contain {{test_name}} and
+  test_names must contain only valid catalog test names.
+
+- global:
+  Use when the prose request is not tied to a specific test, such as
+  a general administration procedure. question_template must be the
+  standalone prose question and test_names must be empty.
+
+ROUTING RULES:
+
+1. Return use_hybrid=true only when one part of the user's question
+   requires catalog computation and another part requires prose RAG.
+
+2. The catalog must determine authoritative set membership for
+   filters, duration thresholds, domain/subdomain membership, missing
+   values, counts, sorting, or other supported structured operations.
+
+3. Prose RAG is for descriptions such as what a test measures, what
+   participants do, how a task works, stimuli, scoring, procedures,
+   administration, support, training, or workflow details.
+
+4. When prose applies to every test returned by the structured query,
+   use target_mode=catalog_results.
+
+5. When prose applies only to an explicitly named test, use
+   target_mode=named_tests.
+
+6. When prose is a general non-test-specific request, use
+   target_mode=global.
+
+7. The structured query should include test_name in return_fields
+   whenever the hybrid answer needs a selected test set.
+
+8. If duration or another structured field is relevant to the answer,
+   include that field in return_fields.
+
+9. Filters are AND-connected. Do not invent unsupported OR logic.
+
+10. Never let prose retrieval decide which tests satisfy a structured
+    filter. The catalog query is authoritative for the selected set.
+
+11. If the question is fully answerable from the catalog alone, return
+    use_hybrid=false.
+
+12. If the question is fully prose/RAG, return use_hybrid=false.
+
+13. Return ONLY valid JSON.
+
+EXAMPLE 1
+
+Question:
+Which working-memory tests take more than 5 minutes, and what does
+each one measure?
+
+Output:
+{{
+  "use_hybrid": true,
+  "query": {{
+    "filters": [
+      {{
+        "field": "subdomain",
+        "operator": "equals",
+        "value": "Working Memory"
+      }},
+      {{
+        "field": "duration_minutes",
+        "operator": "greater_than",
+        "value": 5
+      }}
+    ],
+    "return_fields": ["test_name", "duration_minutes", "subdomain"],
+    "include_count": false,
+    "distinct": false,
+    "sort": null,
+    "limit": null,
+    "comparison": null
+  }},
+  "rag_request": {{
+    "target_mode": "catalog_results",
+    "test_names": [],
+    "question_template": "What does the {{test_name}} measure?"
+  }}
+}}
+
+EXAMPLE 2
+
+Question:
+Which Executive Function tests are 5 minutes or longer, and what
+does the Penn N-Back Test measure?
+
+Output:
+{{
+  "use_hybrid": true,
+  "query": {{
+    "filters": [
+      {{
+        "field": "domain",
+        "operator": "equals",
+        "value": "Executive Function"
+      }},
+      {{
+        "field": "duration_minutes",
+        "operator": "greater_than_or_equal",
+        "value": 5
+      }}
+    ],
+    "return_fields": ["test_name", "duration_minutes"],
+    "include_count": false,
+    "distinct": false,
+    "sort": null,
+    "limit": null,
+    "comparison": null
+  }},
+  "rag_request": {{
+    "target_mode": "named_tests",
+    "test_names": ["Penn N-Back Test"],
+    "question_template": "What does the {{test_name}} measure?"
+  }}
+}}
+
+EXAMPLE 3
+
+Question:
+Which tests have no duration listed, and how long does the Stroop
+Test take?
+
+Output:
+{{
+  "use_hybrid": true,
+  "query": {{
+    "filters": [
+      {{
+        "field": "duration_minutes",
+        "operator": "is_null",
+        "value": null
+      }}
+    ],
+    "return_fields": ["test_name", "duration_minutes"],
+    "include_count": false,
+    "distinct": false,
+    "sort": null,
+    "limit": null,
+    "comparison": null
+  }},
+  "rag_request": {{
+    "target_mode": "named_tests",
+    "test_names": ["Stroop Test"],
+    "question_template": "How long does the {{test_name}} take?"
+  }}
+}}
+
+EXAMPLE 4
+
+Question:
+Which tests take more than 5 minutes, and how do I skip a test?
+
+Output:
+{{
+  "use_hybrid": true,
+  "query": {{
+    "filters": [
+      {{
+        "field": "duration_minutes",
+        "operator": "greater_than",
+        "value": 5
+      }}
+    ],
+    "return_fields": ["test_name", "duration_minutes"],
+    "include_count": false,
+    "distinct": false,
+    "sort": null,
+    "limit": null,
+    "comparison": null
+  }},
+  "rag_request": {{
+    "target_mode": "global",
+    "test_names": [],
+    "question_template": "How do I skip a test?"
+  }}
+}}
+
+USER QUESTION:
+
+{question}
+"""
+
+    response = client.responses.create(
+        model=ROUTER_MODEL,
+        input=prompt,
+    )
+
+    route = parse_router_response(
+        response.output_text
+    )
+
+    if route.get("use_hybrid") is not True:
+        return hybrid_fallback()
+
+    query = route.get("query")
+    rag_request = route.get("rag_request")
+
+    if not validate_catalog_query(query):
+        return hybrid_fallback()
+
+    if not validate_hybrid_rag_request(rag_request):
+        return hybrid_fallback()
+
+    execution_query = dict(query)
+
+    if scope_test_names:
+        execution_query["scope_test_names"] = list(scope_test_names)
+
+    try:
+        execute_catalog_query(execution_query)
+    except (TypeError, ValueError):
+        return hybrid_fallback()
+
+    return {
+        "use_hybrid": True,
+        "query": query,
+        "rag_request": rag_request,
     }
 
 

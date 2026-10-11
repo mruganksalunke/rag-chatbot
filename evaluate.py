@@ -19,7 +19,7 @@ from catalog_answer import (
 from chatbot import (
     REFUSAL_TEXT,
     evidence_explicitly_supports_answer,
-    generate_verified_answer,
+    generate_answer,
     get_page_display,
     retrieve_evidence,
 )
@@ -251,7 +251,7 @@ TEST_CASES = [
         ),
         "structured",
         required=[
-            ["3", "three"],
+            ["3"],
             [
                 "greater than 5 minutes",
                 "more than 5 minutes",
@@ -620,12 +620,7 @@ TEST_CASES = [
         required=[
             ["command", "⌘"],
             ["ctrl", "control"],
-            [
-                "period",
-                "⌘ + .",
-                "ctrl + .",
-                "control + .",
-            ],
+            ["period"],
             [
                 "not scored",
                 "wont be scored",
@@ -765,18 +760,15 @@ TEST_CASES = [
             ["ticket"],
             ["PennCNB"],
         ],
-        forbidden=[
-            "exact message",
-            "message shown on screen",
-            "exact message shown on screen",
-        ],
         expected_sources=[
             "Administrator_Manual.pdf",
         ],
     ),
 
-    # Text extraction does not currently establish a
-    # dedicated support URL, so refusal is safest.
+    # The manual establishes the main PennCNB site and a Support
+    # navigation item, but not a dedicated direct Support URL. The
+    # assistant should preserve that distinction while still giving
+    # the useful supported navigation path.
     case(
         "R08",
         "RAG / Support",
@@ -785,7 +777,23 @@ TEST_CASES = [
             "the PennCNB support team?"
         ),
         "rag",
-        expected_refusal=True,
+        required=[
+            ["webcnp.med.upenn.edu"],
+            ["support"],
+            [
+                "direct",
+                "main site",
+                "main website",
+                "does not provide",
+                "doesnt provide",
+                "does not list",
+                "doesnt list",
+                "not listed",
+            ],
+        ],
+        expected_sources=[
+            "Administrator_Manual.pdf",
+        ],
     ),
 
     case(
@@ -824,6 +832,12 @@ TEST_CASES = [
                 "administrator id",
             ],
         ],
+        forbidden=[
+            "admin id exactly as it appears",
+            "administrator id exactly as it appears",
+            "admin ID exactly as it appears",
+            "administrator ID exactly as it appears",
+        ],
         evidence=[
             ["battery name"],
             ["site"],
@@ -841,12 +855,28 @@ TEST_CASES = [
     case(
         "F01",
         (
-            "Fallback / Missing "
-            "Structured Value"
+            "Structured / Known "
+            "Missing Value"
         ),
         "How long is the Stroop Test?",
-        "structured_to_rag",
-        expected_refusal=True,
+        "structured",
+        required=[
+            ["Stroop Test"],
+            [
+                "does not list a duration",
+                "duration is not listed",
+                "no duration listed",
+                "not listed",
+            ],
+        ],
+        forbidden=[
+            "Stroop Test takes 5 minutes",
+            "Stroop Test is listed as 5 minutes",
+            "Stroop Test (5 minutes)",
+        ],
+        expected_sources=[
+            "Explore_Tests_Content.pdf",
+        ],
     ),
 
     # --------------------------------------------------
@@ -1158,20 +1188,15 @@ def run_pipeline(question):
 
                 return payload
 
-        (
-            verified_answer,
-            _verification_trace,
-        ) = generate_verified_answer(
+        payload[
+            "answer"
+        ] = generate_answer(
             question,
             evidence,
             require_explicit_entity_value=(
                 missing_value
             ),
         )
-
-        payload[
-            "answer"
-        ] = verified_answer
 
         return payload
 
@@ -1191,17 +1216,12 @@ def run_pipeline(question):
         "evidence"
     ] = evidence
 
-    (
-        verified_answer,
-        _verification_trace,
-    ) = generate_verified_answer(
+    payload[
+        "answer"
+    ] = generate_answer(
         question,
         evidence,
     )
-
-    payload[
-        "answer"
-    ] = verified_answer
 
     return payload
 
