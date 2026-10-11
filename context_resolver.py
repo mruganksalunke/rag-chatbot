@@ -44,6 +44,23 @@ REFERENCE_PATTERN = re.compile(
     flags=re.IGNORECASE,
 )
 
+# References that inherently point to a prior result set or ordered list.
+# These require an explicit structured scope when prior test results exist.
+# Singular pronouns such as "it" are intentionally excluded because they can
+# refer to a non-catalog conversational subject (for example, a workflow or
+# interface) introduced in the immediately preceding turn.
+RESULT_SET_REFERENCE_PATTERN = re.compile(
+    (
+        r"\b("
+        r"those|these|them|they|their|ones|"
+        r"which one|"
+        r"first one|second one|third one|"
+        r"first|second|third|former|latter"
+        r")\b"
+    ),
+    flags=re.IGNORECASE,
+)
+
 
 # These are semantic operation anchors, not PennCNB facts.  They let the
 # resolver verify that a rewrite did not silently change what computation the
@@ -458,14 +475,47 @@ RULES:
     question. A downstream conversation-history route will answer it from
     the immediately preceding turn.
 
-13. If the reference is ambiguous or cannot be resolved from the
+13. SINGULAR NON-CATALOG REFERENCES:
+
+    A singular reference such as "it", "its", "this one", or "that one"
+    may refer to an explicitly named conversational subject that is NOT a
+    catalog test or test-result set (for example, a workflow, interface,
+    feature, operation, or section discussed in the immediately preceding
+    turn).
+
+    In that case:
+    - rewrite the current question so the named subject appears explicitly
+    - needs_context = true
+    - can_resolve = true
+    - scope_test_names = []
+    - conversation_meta = false
+
+    An empty scope_test_names is VALID for this case. The scope field is only
+    for canonical PennCNB test result sets; it is not a general-purpose topic
+    memory field.
+
+    Example:
+
+    Previous resolved question:
+    "What is Workflow X?"
+
+    Current:
+    "Can you explain how to use it?"
+
+    resolved_question:
+    "Can you explain how to use Workflow X?"
+
+    scope_test_names:
+    []
+
+14. If the reference is ambiguous or cannot be resolved from the
     available history:
     - needs_context = true
     - can_resolve = false
     - scope_test_names = []
     - conversation_meta = false
 
-14. Do not answer the question.
+15. Do not answer the question.
 
 15. Return ONLY valid JSON.
 
@@ -582,7 +632,25 @@ OUTPUT SCHEMA:
         and not canonical_scope
         and allowed_names
     ):
-        return unresolved_resolution(question)
+        # A prior structured result set may coexist with a newer, explicit
+        # non-catalog topic. Do not force every singular pronoun back onto the
+        # older test scope.
+        #
+        # Set/ordinal references ("those", "them", "second one", etc.) still
+        # require an explicit canonical scope. For a singular generic pronoun
+        # ("it", "its", "this one", "that one"), accept the resolver's
+        # rewrite only when it actually replaced the unresolved reference with
+        # an explicit subject. This preserves ambiguity protection while
+        # allowing topic handoff from structured results to prose workflows.
+        if RESULT_SET_REFERENCE_PATTERN.search(question):
+            return unresolved_resolution(question)
+
+        if (
+            contains_context_reference(resolved_question)
+            or resolved_question.strip().lower()
+            == question.strip().lower()
+        ):
+            return unresolved_resolution(question)
 
     resolved_question = resolved_question.strip()
 

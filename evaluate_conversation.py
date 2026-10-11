@@ -797,6 +797,70 @@ SCENARIOS = [
             },
         ],
     },
+
+    {
+        "id": "C15",
+        "name": (
+            "Singular pronoun follows newest prose topic "
+            "instead of older structured scope"
+        ),
+        "turns": [
+            {
+                "question": (
+                    "Which tests take less than 3 minutes?"
+                ),
+                "required": [
+                    ["Digit Symbol Recall Test"],
+                    ["Motor Praxis Test"],
+                    ["Finger Tapping Test"],
+                ],
+                "expected_route": "structured",
+            },
+            {
+                "question": (
+                    "Which of them is the shortest?"
+                ),
+                "required": [
+                    ["Digit Symbol Recall Test"],
+                    ["1.5 minutes"],
+                ],
+                "expected_route": "structured",
+            },
+            {
+                "question": "What is ProctTrack?",
+                "required": [
+                    ["ProctTrack"],
+                    ["proctored"],
+                    ["track", "tracking"],
+                ],
+                "expected_route": "rag",
+            },
+            {
+                "question": (
+                    "Can you give me more information about "
+                    "how to use it?"
+                ),
+                "required": [
+                    ["ProctTrack"],
+                    ["Assessments", "New Assessment"],
+                    ["Search"],
+                    ["Datasetid", "Dataset ID"],
+                    ["status code", "Status Code"],
+                    ["Edit"],
+                    ["Save"],
+                    [
+                        "overall session",
+                        "session status",
+                        "status and comment",
+                    ],
+                ],
+                "expected_route": "rag",
+                "resolved_contains": [
+                    "ProctTrack",
+                ],
+            },
+        ],
+    },
 ]
 
 
