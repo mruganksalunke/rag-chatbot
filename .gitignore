@@ -35,3 +35,21 @@ processed_chunks.json
 
 # Generated embeddings
 embeddings.npy
+
+# Evaluation reports
+evaluation_reports/*.txt
+!evaluation_reports/.gitkeep
+
+# Phase 8 generated source stores
+stores/documents/
+stores/structured/
+stores/embeddings/
+stores/documents.json
+stores/embeddings.npy
+stores/chunk_index.json
+stores/ingestion_state.json
+stores/last_ingestion_report.json
+
+# Existing generated compatibility stores remain ignored
+processed_chunks.json
+embeddings.npy

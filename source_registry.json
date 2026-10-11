@@ -1,0 +1,81 @@
+{
+  "sources": [
+    {
+      "source_id": "admin_manual",
+      "path": "documents/Administrator_Manual.pdf",
+      "display_name": "PennCNB Administrator Manual",
+      "citation_name": "Administrator_Manual.pdf",
+      "source_type": "pdf",
+      "content_type": "prose",
+      "index_mode": "rag",
+      "authority": "official_prose",
+      "authoritative_for": [
+        "administration",
+        "support",
+        "training",
+        "interface_workflows",
+        "data_handling"
+      ],
+      "version": "2026-07",
+      "active": true,
+      "topics": [
+        "administration",
+        "support",
+        "remote assessment",
+        "ProctTrack",
+        "assessment history",
+        "data handling"
+      ],
+      "skip_pages": [1]
+    },
+    {
+      "source_id": "explore_tests_content",
+      "path": "documents/Explore_Tests_Content.pdf",
+      "display_name": "PennCNB Explore Tests Content",
+      "citation_name": "Explore_Tests_Content.pdf",
+      "source_type": "pdf",
+      "content_type": "mixed",
+      "index_mode": "rag",
+      "authority": "official_prose",
+      "authoritative_for": [
+        "test_descriptions",
+        "test_procedures",
+        "stimuli",
+        "task_design"
+      ],
+      "version": "2026-07",
+      "active": true,
+      "topics": [
+        "tests",
+        "cognitive domains",
+        "task descriptions"
+      ],
+      "skip_pages": []
+    },
+    {
+      "source_id": "explore_tests_catalog",
+      "path": "structured_data/explore_tests_catalog.json",
+      "display_name": "PennCNB Explore Tests Catalog",
+      "citation_name": "Explore_Tests_Content.pdf",
+      "source_type": "json",
+      "content_type": "structured",
+      "index_mode": "structured",
+      "authority": "authoritative_structured",
+      "authoritative_for": [
+        "test_name",
+        "domain",
+        "subdomain",
+        "duration_minutes"
+      ],
+      "version": "2026-07",
+      "active": true,
+      "topics": [
+        "test catalog",
+        "domains",
+        "durations"
+      ],
+      "schema": "explore_tests_catalog",
+      "skip_pages": []
+    }
+  ]
+}
