@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "dataset_id": "site_battery_summary",
+  "display_name": "Site Battery Summary",
+  "citation_name": "site_battery_summary.csv",
+  "authority": "authoritative_structured",
+  "record_count": 8,
+  "fields": [
+    {
+      "name": "site_id",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 8,
+      "samples": [
+        "PHL01",
+        "NYC02",
+        "BOS03",
+        "CHI04",
+        "SEA05"
+      ],
+      "identifier_candidate": true
+    },
+    {
+      "name": "battery",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 5,
+      "samples": [
+        "PNC",
+        "AMP-SCZ",
+        "EPINET",
+        "Clinical",
+        "Executive"
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 4,
+      "samples": [
+        "English",
+        "Spanish",
+        "German",
+        "Mandarin"
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "participant_count",
+      "type": "integer",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 8,
+      "samples": [
+        120,
+        80,
+        45,
+        150,
+        62
+      ],
+      "identifier_candidate": true,
+      "min": 45.0,
+      "max": 150.0
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 2,
+      "samples": [
+        true,
+        false
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "launch_date",
+      "type": "date",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 8,
+      "samples": [
+        "2026-01-15",
+        "2026-02-01",
+        "2025-11-20",
+        "2026-03-10",
+        "2026-04-05"
+      ],
+      "identifier_candidate": true
+    }
+  ]
+}

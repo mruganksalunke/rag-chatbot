@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 
-ALLOWED_SOURCE_TYPES = {"pdf", "json"}
+ALLOWED_SOURCE_TYPES = {"pdf", "json", "csv", "xlsx"}
 ALLOWED_CONTENT_TYPES = {"prose", "structured", "mixed"}
 ALLOWED_INDEX_MODES = {"rag", "structured", "both"}
 

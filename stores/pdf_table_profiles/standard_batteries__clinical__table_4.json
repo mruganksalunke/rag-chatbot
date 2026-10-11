@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "dataset_id": "standard_batteries__clinical__table_4",
+  "display_name": "Standard Batteries - Clinical",
+  "citation_name": "standard_batteries.pdf",
+  "authority": "extracted_structured",
+  "record_count": 11,
+  "fields": [
+    {
+      "name": "order",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 1,
+      "samples": [
+        "?"
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "domain",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 5,
+      "samples": [
+        "Executive Function",
+        "Episodic Memory",
+        "Complex Cognition",
+        "Social Cognition",
+        "Sensorimotor Speed"
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "subdomain",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 10,
+      "samples": [
+        "Abstraction / Mental Flexibility; Working Memory",
+        "Sustained Attention",
+        "Vigilant Attention",
+        "Visuomotor Set-Shifting",
+        "Processing Speed"
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "test",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 11,
+      "samples": [
+        "Abstraction Inhibition and Memory Test",
+        "Penn Continuous Performance Test",
+        "Psychomotor Vigilance Test",
+        "Penn Trailmaking Test B",
+        "Digit-Symbol Substitution Test"
+      ],
+      "identifier_candidate": true
+    },
+    {
+      "name": "time",
+      "type": "null",
+      "nullable": true,
+      "null_count": 11,
+      "distinct_count": 0,
+      "samples": [],
+      "identifier_candidate": false
+    },
+    {
+      "name": "concrete",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 10,
+      "samples": [
+        "aim-a-3.01-cat-ff",
+        "cpt-1.00-s-ff",
+        "pvt-b-5.00-ff",
+        "trail_making-b_2.01-ff",
+        "digsym_a-1.00-s-ff"
+      ],
+      "identifier_candidate": false
+    }
+  ],
+  "origin": "pdf_table",
+  "parent_source_id": "standard_batteries",
+  "section_heading": "Clinical",
+  "context_text": null,
+  "context_terms": [
+    "Clinical battery"
+  ],
+  "pages": [
+    10,
+    11
+  ],
+  "segments": [
+    {
+      "page": 10,
+      "table_index": 1,
+      "header": true
+    },
+    {
+      "page": 11,
+      "table_index": 1,
+      "header": false
+    }
+  ],
+  "confidence": 0.98,
+  "confidence_label": "high",
+  "original_headers": [
+    "[Order]",
+    "Domain",
+    "Subdomain",
+    "Test",
+    "Time",
+    "Concrete"
+  ]
+}

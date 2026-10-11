@@ -1,0 +1,77 @@
+{
+  "format_version": "8.3.1",
+  "source_id": "explore_tests_content",
+  "source": "Explore_Tests_Content.pdf",
+  "status": "ready",
+  "error": null,
+  "stats": {
+    "candidate_segments": 4,
+    "published_datasets": 0,
+    "rejected_datasets": 0,
+    "published_records": 0
+  },
+  "candidate_segments": [
+    {
+      "page": 1,
+      "table_index": 1,
+      "bbox": [
+        36.0,
+        36.0,
+        560.152,
+        807.12
+      ],
+      "rows": 2,
+      "columns": 1,
+      "section_heading": null,
+      "accepted": false,
+      "reason": "not a multi-column table"
+    },
+    {
+      "page": 1,
+      "table_index": 2,
+      "bbox": [
+        56.4,
+        36.0,
+        539.88,
+        763.53
+      ],
+      "rows": 18,
+      "columns": 6,
+      "section_heading": null,
+      "accepted": false,
+      "reason": "header contains blank cells"
+    },
+    {
+      "page": 2,
+      "table_index": 1,
+      "bbox": [
+        104.966,
+        36.227,
+        491.439,
+        798.72
+      ],
+      "rows": 14,
+      "columns": 4,
+      "section_heading": null,
+      "accepted": false,
+      "reason": "header contains blank cells"
+    },
+    {
+      "page": 3,
+      "table_index": 1,
+      "bbox": [
+        104.907,
+        36.227,
+        491.487,
+        150.66
+      ],
+      "rows": 2,
+      "columns": 4,
+      "section_heading": null,
+      "accepted": false,
+      "reason": "header contains numeric-looking values"
+    }
+  ],
+  "rejected_datasets": [],
+  "datasets": []
+}

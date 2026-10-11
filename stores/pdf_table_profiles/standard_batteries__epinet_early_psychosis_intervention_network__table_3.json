@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "dataset_id": "standard_batteries__epinet_early_psychosis_intervention_network__table_3",
+  "display_name": "Standard Batteries - EPINET: Early Psychosis Intervention Network",
+  "citation_name": "standard_batteries.pdf",
+  "authority": "extracted_structured",
+  "record_count": 18,
+  "fields": [
+    {
+      "name": "order",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 18,
+      "samples": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "identifier_candidate": true
+    },
+    {
+      "name": "domain",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 5,
+      "samples": [
+        "Complex Cognition",
+        "Sensorimotor Speed",
+        "Social Cognition",
+        "Episodic Memory",
+        "Executive Function"
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "subdomain",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 17,
+      "samples": [
+        "Premorbid Intelligence",
+        "Processing Speed",
+        "Emotion Recognition",
+        "Word Memory",
+        "Nonverbal Reasoning"
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "test",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 18,
+      "samples": [
+        "Penn Reading Assessment",
+        "Motor Praxis Test",
+        "Penn Emotion Recognition Test",
+        "Penn Word Memory Test",
+        "Penn Matrix Analysis Test"
+      ],
+      "identifier_candidate": true
+    },
+    {
+      "name": "time",
+      "type": "null",
+      "nullable": true,
+      "null_count": 18,
+      "distinct_count": 0,
+      "samples": [],
+      "identifier_candidate": false
+    },
+    {
+      "name": "concrete",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 17,
+      "samples": [
+        "pra-d-2.05-ff",
+        "mpraxis-2.06-ff",
+        "k-er40-d-3.60-ff",
+        "k-cpw-3.01-ff",
+        "pmat24-a-2.00-ff"
+      ],
+      "identifier_candidate": false
+    }
+  ],
+  "origin": "pdf_table",
+  "parent_source_id": "standard_batteries",
+  "section_heading": "EPINET: Early Psychosis Intervention Network",
+  "context_text": "Description | Tasks | [Batteries: PRA_D + FEP_v2]",
+  "context_terms": [
+    "EPINET: Early Psychosis Intervention Network",
+    "EPINET",
+    "Description | Tasks | [Batteries: PRA_D + FEP_v2]",
+    "PRA_D + FEP_v2",
+    "PRA_D",
+    "FEP_v2"
+  ],
+  "pages": [
+    7,
+    8,
+    9
+  ],
+  "segments": [
+    {
+      "page": 7,
+      "table_index": 1,
+      "header": true
+    },
+    {
+      "page": 8,
+      "table_index": 1,
+      "header": false
+    },
+    {
+      "page": 9,
+      "table_index": 1,
+      "header": false
+    }
+  ],
+  "confidence": 0.98,
+  "confidence_label": "high",
+  "original_headers": [
+    "[Order]",
+    "Domain",
+    "Subdomain",
+    "Test",
+    "Time",
+    "[Concrete ]"
+  ]
+}

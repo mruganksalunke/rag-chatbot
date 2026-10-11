@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "dataset_id": "standard_batteries__accelerating_medicines_partnership_schizophrenia_amp_scz_battery__table_2",
+  "display_name": "Standard Batteries - Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+  "citation_name": "standard_batteries.pdf",
+  "authority": "extracted_structured",
+  "record_count": 9,
+  "fields": [
+    {
+      "name": "order",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 9,
+      "samples": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "identifier_candidate": true
+    },
+    {
+      "name": "domain",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 4,
+      "samples": [
+        "Episodic Memory",
+        "Sensorimotor Speed",
+        "Executive Function",
+        "Social Cognition"
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "subdomain",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 8,
+      "samples": [
+        "Verbal Learning",
+        "Processing Speed",
+        "Sustained Attention",
+        "Emotion Recognition",
+        "Working Memory"
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "test",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 9,
+      "samples": [
+        "Penn List Learning Test",
+        "Motor Praxis Test",
+        "Penn Continuous Performance Test",
+        "Penn Emotion Recognition Test",
+        "Penn N-Back Test"
+      ],
+      "identifier_candidate": true
+    },
+    {
+      "name": "time",
+      "type": "null",
+      "nullable": true,
+      "null_count": 9,
+      "distinct_count": 0,
+      "samples": [],
+      "identifier_candidate": false
+    },
+    {
+      "name": "concrete",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 8,
+      "samples": [
+        "spllt-a-1.00-ff",
+        "mpraxis-2.06-ff",
+        "spcptn90-4.00-ff",
+        "k-er40-d-3.60-ff",
+        "sfnb2-3.00-ff"
+      ],
+      "identifier_candidate": false
+    }
+  ],
+  "origin": "pdf_table",
+  "parent_source_id": "standard_batteries",
+  "section_heading": "Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+  "context_text": "descriptions are provided in Supplementary Table 1 . | Tests | [Batteries: SPLLT-A + ProNET_NOSPLLT]",
+  "context_terms": [
+    "Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+    "AMP-SCZ",
+    "AMP",
+    "descriptions are provided in Supplementary Table 1 . | Tests | [Batteries: SPLLT-A + ProNET_NOSPLLT]",
+    "SPLLT-A + ProNET_NOSPLLT",
+    "SPLLT-A",
+    "ProNET_NOSPLLT"
+  ],
+  "pages": [
+    5,
+    6
+  ],
+  "segments": [
+    {
+      "page": 5,
+      "table_index": 4,
+      "header": true
+    },
+    {
+      "page": 6,
+      "table_index": 1,
+      "header": false
+    }
+  ],
+  "confidence": 0.98,
+  "confidence_label": "high",
+  "original_headers": [
+    "[Order]",
+    "Domain",
+    "Subdomain",
+    "Test",
+    "Time",
+    "[Concrete ]"
+  ]
+}

@@ -1,0 +1,1201 @@
+{
+  "format_version": "8.3.1",
+  "source_id": "standard_batteries",
+  "source": "standard_batteries.pdf",
+  "status": "ready",
+  "error": null,
+  "stats": {
+    "candidate_segments": 17,
+    "published_datasets": 5,
+    "rejected_datasets": 0,
+    "published_records": 58
+  },
+  "candidate_segments": [
+    {
+      "page": 1,
+      "table_index": 1,
+      "bbox": [
+        36.0,
+        36.0,
+        560.152,
+        807.12
+      ],
+      "rows": 2,
+      "columns": 1,
+      "section_heading": null,
+      "accepted": false,
+      "reason": "not a multi-column table"
+    },
+    {
+      "page": 1,
+      "table_index": 2,
+      "bbox": [
+        56.4,
+        36.0,
+        539.88,
+        181.86
+      ],
+      "rows": 4,
+      "columns": 1,
+      "section_heading": null,
+      "accepted": false,
+      "reason": "not a multi-column table"
+    },
+    {
+      "page": 1,
+      "table_index": 3,
+      "bbox": [
+        104.947,
+        445.51,
+        491.454,
+        799.225
+      ],
+      "rows": 6,
+      "columns": 6,
+      "section_heading": "Philadelphia Neurodevelopmental Cohort (PNC) Battery",
+      "accepted": true,
+      "reason": "explicit header candidate",
+      "dataset_id": "standard_batteries__philadelphia_neurodevelopmental_cohort_pnc_battery__table_1",
+      "headers": [
+        "order",
+        "domain",
+        "subdomain",
+        "test",
+        "time",
+        "concrete"
+      ]
+    },
+    {
+      "page": 2,
+      "table_index": 1,
+      "bbox": [
+        104.958,
+        36.235,
+        491.445,
+        722.725
+      ],
+      "rows": 8,
+      "columns": 6,
+      "section_heading": "Philadelphia Neurodevelopmental Cohort (PNC) Battery",
+      "accepted": true,
+      "reason": "merged continuation fragment",
+      "dataset_id": "standard_batteries__philadelphia_neurodevelopmental_cohort_pnc_battery__table_1"
+    },
+    {
+      "page": 3,
+      "table_index": 1,
+      "bbox": [
+        104.907,
+        36.235,
+        491.487,
+        188.898
+      ],
+      "rows": 2,
+      "columns": 6,
+      "section_heading": "Philadelphia Neurodevelopmental Cohort (PNC) Battery",
+      "accepted": true,
+      "reason": "merged continuation fragment",
+      "dataset_id": "standard_batteries__philadelphia_neurodevelopmental_cohort_pnc_battery__table_1"
+    },
+    {
+      "page": 5,
+      "table_index": 1,
+      "bbox": [
+        56.4,
+        37.53,
+        523.811,
+        52.174
+      ],
+      "rows": 1,
+      "columns": 2,
+      "section_heading": "Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+      "accepted": false,
+      "reason": "header cell is too long to be a field label; too few label-like header cells"
+    },
+    {
+      "page": 5,
+      "table_index": 2,
+      "bbox": [
+        56.4,
+        529.17,
+        523.811,
+        543.304
+      ],
+      "rows": 1,
+      "columns": 3,
+      "section_heading": "Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+      "accepted": false,
+      "reason": "header contains numeric-looking values; header cell is too long to be a field label"
+    },
+    {
+      "page": 5,
+      "table_index": 3,
+      "bbox": [
+        56.4,
+        549.06,
+        322.306,
+        563.0
+      ],
+      "rows": 1,
+      "columns": 2,
+      "section_heading": "Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+      "accepted": false,
+      "reason": "header contains numeric-looking values; too few label-like header cells"
+    },
+    {
+      "page": 5,
+      "table_index": 4,
+      "bbox": [
+        104.907,
+        626.56,
+        491.487,
+        742.105
+      ],
+      "rows": 2,
+      "columns": 6,
+      "section_heading": "Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+      "accepted": true,
+      "reason": "explicit header candidate",
+      "dataset_id": "standard_batteries__accelerating_medicines_partnership_schizophrenia_amp_scz_battery__table_2",
+      "headers": [
+        "order",
+        "domain",
+        "subdomain",
+        "test",
+        "time",
+        "concrete"
+      ]
+    },
+    {
+      "page": 6,
+      "table_index": 1,
+      "bbox": [
+        104.958,
+        36.235,
+        491.445,
+        646.878
+      ],
+      "rows": 8,
+      "columns": 6,
+      "section_heading": "Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+      "accepted": true,
+      "reason": "merged continuation fragment",
+      "dataset_id": "standard_batteries__accelerating_medicines_partnership_schizophrenia_amp_scz_battery__table_2"
+    },
+    {
+      "page": 7,
+      "table_index": 1,
+      "bbox": [
+        104.977,
+        630.13,
+        491.43,
+        764.668
+      ],
+      "rows": 2,
+      "columns": 6,
+      "section_heading": "EPINET: Early Psychosis Intervention Network",
+      "accepted": true,
+      "reason": "explicit header candidate",
+      "dataset_id": "standard_batteries__epinet_early_psychosis_intervention_network__table_3",
+      "headers": [
+        "order",
+        "domain",
+        "subdomain",
+        "test",
+        "time",
+        "concrete"
+      ]
+    },
+    {
+      "page": 8,
+      "table_index": 1,
+      "bbox": [
+        104.977,
+        36.235,
+        491.43,
+        798.838
+      ],
+      "rows": 10,
+      "columns": 6,
+      "section_heading": "EPINET: Early Psychosis Intervention Network",
+      "accepted": true,
+      "reason": "merged continuation fragment",
+      "dataset_id": "standard_batteries__epinet_early_psychosis_intervention_network__table_3"
+    },
+    {
+      "page": 9,
+      "table_index": 1,
+      "bbox": [
+        104.956,
+        36.235,
+        491.448,
+        617.93
+      ],
+      "rows": 7,
+      "columns": 6,
+      "section_heading": "EPINET: Early Psychosis Intervention Network",
+      "accepted": true,
+      "reason": "merged continuation fragment",
+      "dataset_id": "standard_batteries__epinet_early_psychosis_intervention_network__table_3"
+    },
+    {
+      "page": 10,
+      "table_index": 1,
+      "bbox": [
+        104.96,
+        36.588,
+        491.444,
+        772.195
+      ],
+      "rows": 9,
+      "columns": 6,
+      "section_heading": "Clinical",
+      "accepted": true,
+      "reason": "explicit header candidate",
+      "dataset_id": "standard_batteries__clinical__table_4",
+      "headers": [
+        "order",
+        "domain",
+        "subdomain",
+        "test",
+        "time",
+        "concrete"
+      ]
+    },
+    {
+      "page": 11,
+      "table_index": 1,
+      "bbox": [
+        104.956,
+        36.235,
+        491.448,
+        274.7
+      ],
+      "rows": 3,
+      "columns": 6,
+      "section_heading": "Clinical",
+      "accepted": true,
+      "reason": "merged continuation fragment",
+      "dataset_id": "standard_batteries__clinical__table_4"
+    },
+    {
+      "page": 11,
+      "table_index": 2,
+      "bbox": [
+        104.956,
+        451.242,
+        491.448,
+        807.12
+      ],
+      "rows": 4,
+      "columns": 6,
+      "section_heading": "Executive",
+      "accepted": true,
+      "reason": "explicit header candidate",
+      "dataset_id": "standard_batteries__executive__table_5",
+      "headers": [
+        "order",
+        "domain",
+        "subdomain",
+        "test",
+        "time",
+        "concrete"
+      ]
+    },
+    {
+      "page": 12,
+      "table_index": 1,
+      "bbox": [
+        105.011,
+        -41.481,
+        491.403,
+        298.548
+      ],
+      "rows": 5,
+      "columns": 6,
+      "section_heading": "Executive",
+      "accepted": true,
+      "reason": "merged continuation fragment",
+      "dataset_id": "standard_batteries__executive__table_5"
+    }
+  ],
+  "rejected_datasets": [],
+  "datasets": [
+    {
+      "dataset_id": "standard_batteries__philadelphia_neurodevelopmental_cohort_pnc_battery__table_1",
+      "source_id": "standard_batteries",
+      "display_name": "Standard Batteries - Philadelphia Neurodevelopmental Cohort (PNC) Battery",
+      "citation_name": "standard_batteries.pdf",
+      "source_type": "pdf_table",
+      "authority": "extracted_structured",
+      "authoritative_for": [],
+      "version": "auto",
+      "topics": [],
+      "origin": "pdf_table",
+      "store_path": "stores/pdf_tables/standard_batteries/standard_batteries__philadelphia_neurodevelopmental_cohort_pnc_battery__table_1.json",
+      "profile_path": "stores/pdf_table_profiles/standard_batteries__philadelphia_neurodevelopmental_cohort_pnc_battery__table_1.json",
+      "profile": {
+        "schema_version": 1,
+        "dataset_id": "standard_batteries__philadelphia_neurodevelopmental_cohort_pnc_battery__table_1",
+        "display_name": "Standard Batteries - Philadelphia Neurodevelopmental Cohort (PNC) Battery",
+        "citation_name": "standard_batteries.pdf",
+        "authority": "extracted_structured",
+        "record_count": 14,
+        "fields": [
+          {
+            "name": "order",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 14,
+            "samples": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "identifier_candidate": true
+          },
+          {
+            "name": "domain",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 5,
+            "samples": [
+              "Sensorimotor Speed",
+              "Social Cognition",
+              "Complex Cognition",
+              "Episodic Memory",
+              "Executive Function"
+            ],
+            "identifier_candidate": false
+          },
+          {
+            "name": "subdomain",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 14,
+            "samples": [
+              "Processing Speed",
+              "Emotion Differentiation",
+              "Verbal Reasoning",
+              "Face Memory",
+              "Emotion Recognition"
+            ],
+            "identifier_candidate": true
+          },
+          {
+            "name": "test",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 14,
+            "samples": [
+              "Motor Praxis Test",
+              "Penn Emotion Differentiation Test",
+              "Penn Verbal Reasoning Test",
+              "Penn Face Memory Test",
+              "Penn Emotion Recognition Test"
+            ],
+            "identifier_candidate": true
+          },
+          {
+            "name": "time",
+            "type": "null",
+            "nullable": true,
+            "null_count": 14,
+            "distinct_count": 0,
+            "samples": [],
+            "identifier_candidate": false
+          },
+          {
+            "name": "concrete",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 14,
+            "samples": [
+              "mpraxis-2.06-ff",
+              "medf36-a-2.06-ff",
+              "k-spvrt-d-1.05-ff",
+              "cpf-b-2.05-ff",
+              "k-er40-d-3.60-ff"
+            ],
+            "identifier_candidate": true
+          }
+        ],
+        "origin": "pdf_table",
+        "parent_source_id": "standard_batteries",
+        "section_heading": "Philadelphia Neurodevelopmental Cohort (PNC) Battery",
+        "context_text": "trial type in each test. See the table below for more detailed per-test information. | Tests | [Battery: PNC]",
+        "context_terms": [
+          "Philadelphia Neurodevelopmental Cohort (PNC) Battery",
+          "PNC",
+          "trial type in each test. See the table below for more detailed per-test information. | Tests | [Battery: PNC]"
+        ],
+        "pages": [
+          1,
+          2,
+          3
+        ],
+        "segments": [
+          {
+            "page": 1,
+            "table_index": 3,
+            "header": true
+          },
+          {
+            "page": 2,
+            "table_index": 1,
+            "header": false
+          },
+          {
+            "page": 3,
+            "table_index": 1,
+            "header": false
+          }
+        ],
+        "confidence": 0.98,
+        "confidence_label": "high",
+        "original_headers": [
+          "[Order]",
+          "Domain",
+          "Subdomain",
+          "Test",
+          "Time",
+          "[Concrete ]"
+        ]
+      },
+      "routing_policy": {
+        "requires_explicit_context": true,
+        "context_terms": [
+          "Philadelphia Neurodevelopmental Cohort (PNC) Battery",
+          "PNC",
+          "trial type in each test. See the table below for more detailed per-test information. | Tests | [Battery: PNC]"
+        ]
+      },
+      "table_provenance": {
+        "pages": [
+          1,
+          2,
+          3
+        ],
+        "segments": [
+          {
+            "page": 1,
+            "table_index": 3,
+            "header": true
+          },
+          {
+            "page": 2,
+            "table_index": 1,
+            "header": false
+          },
+          {
+            "page": 3,
+            "table_index": 1,
+            "header": false
+          }
+        ],
+        "confidence": 0.98
+      }
+    },
+    {
+      "dataset_id": "standard_batteries__accelerating_medicines_partnership_schizophrenia_amp_scz_battery__table_2",
+      "source_id": "standard_batteries",
+      "display_name": "Standard Batteries - Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+      "citation_name": "standard_batteries.pdf",
+      "source_type": "pdf_table",
+      "authority": "extracted_structured",
+      "authoritative_for": [],
+      "version": "auto",
+      "topics": [],
+      "origin": "pdf_table",
+      "store_path": "stores/pdf_tables/standard_batteries/standard_batteries__accelerating_medicines_partnership_schizophrenia_amp_scz_battery__table_2.json",
+      "profile_path": "stores/pdf_table_profiles/standard_batteries__accelerating_medicines_partnership_schizophrenia_amp_scz_battery__table_2.json",
+      "profile": {
+        "schema_version": 1,
+        "dataset_id": "standard_batteries__accelerating_medicines_partnership_schizophrenia_amp_scz_battery__table_2",
+        "display_name": "Standard Batteries - Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+        "citation_name": "standard_batteries.pdf",
+        "authority": "extracted_structured",
+        "record_count": 9,
+        "fields": [
+          {
+            "name": "order",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 9,
+            "samples": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
+            "identifier_candidate": true
+          },
+          {
+            "name": "domain",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 4,
+            "samples": [
+              "Episodic Memory",
+              "Sensorimotor Speed",
+              "Executive Function",
+              "Social Cognition"
+            ],
+            "identifier_candidate": false
+          },
+          {
+            "name": "subdomain",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 8,
+            "samples": [
+              "Verbal Learning",
+              "Processing Speed",
+              "Sustained Attention",
+              "Emotion Recognition",
+              "Working Memory"
+            ],
+            "identifier_candidate": false
+          },
+          {
+            "name": "test",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 9,
+            "samples": [
+              "Penn List Learning Test",
+              "Motor Praxis Test",
+              "Penn Continuous Performance Test",
+              "Penn Emotion Recognition Test",
+              "Penn N-Back Test"
+            ],
+            "identifier_candidate": true
+          },
+          {
+            "name": "time",
+            "type": "null",
+            "nullable": true,
+            "null_count": 9,
+            "distinct_count": 0,
+            "samples": [],
+            "identifier_candidate": false
+          },
+          {
+            "name": "concrete",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 8,
+            "samples": [
+              "spllt-a-1.00-ff",
+              "mpraxis-2.06-ff",
+              "spcptn90-4.00-ff",
+              "k-er40-d-3.60-ff",
+              "sfnb2-3.00-ff"
+            ],
+            "identifier_candidate": false
+          }
+        ],
+        "origin": "pdf_table",
+        "parent_source_id": "standard_batteries",
+        "section_heading": "Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+        "context_text": "descriptions are provided in Supplementary Table 1 . | Tests | [Batteries: SPLLT-A + ProNET_NOSPLLT]",
+        "context_terms": [
+          "Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+          "AMP-SCZ",
+          "AMP",
+          "descriptions are provided in Supplementary Table 1 . | Tests | [Batteries: SPLLT-A + ProNET_NOSPLLT]",
+          "SPLLT-A + ProNET_NOSPLLT",
+          "SPLLT-A",
+          "ProNET_NOSPLLT"
+        ],
+        "pages": [
+          5,
+          6
+        ],
+        "segments": [
+          {
+            "page": 5,
+            "table_index": 4,
+            "header": true
+          },
+          {
+            "page": 6,
+            "table_index": 1,
+            "header": false
+          }
+        ],
+        "confidence": 0.98,
+        "confidence_label": "high",
+        "original_headers": [
+          "[Order]",
+          "Domain",
+          "Subdomain",
+          "Test",
+          "Time",
+          "[Concrete ]"
+        ]
+      },
+      "routing_policy": {
+        "requires_explicit_context": true,
+        "context_terms": [
+          "Accelerating Medicines Partnership - Schizophrenia (AMP-SCZ) Battery",
+          "AMP-SCZ",
+          "AMP",
+          "descriptions are provided in Supplementary Table 1 . | Tests | [Batteries: SPLLT-A + ProNET_NOSPLLT]",
+          "SPLLT-A + ProNET_NOSPLLT",
+          "SPLLT-A",
+          "ProNET_NOSPLLT"
+        ]
+      },
+      "table_provenance": {
+        "pages": [
+          5,
+          6
+        ],
+        "segments": [
+          {
+            "page": 5,
+            "table_index": 4,
+            "header": true
+          },
+          {
+            "page": 6,
+            "table_index": 1,
+            "header": false
+          }
+        ],
+        "confidence": 0.98
+      }
+    },
+    {
+      "dataset_id": "standard_batteries__epinet_early_psychosis_intervention_network__table_3",
+      "source_id": "standard_batteries",
+      "display_name": "Standard Batteries - EPINET: Early Psychosis Intervention Network",
+      "citation_name": "standard_batteries.pdf",
+      "source_type": "pdf_table",
+      "authority": "extracted_structured",
+      "authoritative_for": [],
+      "version": "auto",
+      "topics": [],
+      "origin": "pdf_table",
+      "store_path": "stores/pdf_tables/standard_batteries/standard_batteries__epinet_early_psychosis_intervention_network__table_3.json",
+      "profile_path": "stores/pdf_table_profiles/standard_batteries__epinet_early_psychosis_intervention_network__table_3.json",
+      "profile": {
+        "schema_version": 1,
+        "dataset_id": "standard_batteries__epinet_early_psychosis_intervention_network__table_3",
+        "display_name": "Standard Batteries - EPINET: Early Psychosis Intervention Network",
+        "citation_name": "standard_batteries.pdf",
+        "authority": "extracted_structured",
+        "record_count": 18,
+        "fields": [
+          {
+            "name": "order",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 18,
+            "samples": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
+            "identifier_candidate": true
+          },
+          {
+            "name": "domain",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 5,
+            "samples": [
+              "Complex Cognition",
+              "Sensorimotor Speed",
+              "Social Cognition",
+              "Episodic Memory",
+              "Executive Function"
+            ],
+            "identifier_candidate": false
+          },
+          {
+            "name": "subdomain",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 17,
+            "samples": [
+              "Premorbid Intelligence",
+              "Processing Speed",
+              "Emotion Recognition",
+              "Word Memory",
+              "Nonverbal Reasoning"
+            ],
+            "identifier_candidate": false
+          },
+          {
+            "name": "test",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 18,
+            "samples": [
+              "Penn Reading Assessment",
+              "Motor Praxis Test",
+              "Penn Emotion Recognition Test",
+              "Penn Word Memory Test",
+              "Penn Matrix Analysis Test"
+            ],
+            "identifier_candidate": true
+          },
+          {
+            "name": "time",
+            "type": "null",
+            "nullable": true,
+            "null_count": 18,
+            "distinct_count": 0,
+            "samples": [],
+            "identifier_candidate": false
+          },
+          {
+            "name": "concrete",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 17,
+            "samples": [
+              "pra-d-2.05-ff",
+              "mpraxis-2.06-ff",
+              "k-er40-d-3.60-ff",
+              "k-cpw-3.01-ff",
+              "pmat24-a-2.00-ff"
+            ],
+            "identifier_candidate": false
+          }
+        ],
+        "origin": "pdf_table",
+        "parent_source_id": "standard_batteries",
+        "section_heading": "EPINET: Early Psychosis Intervention Network",
+        "context_text": "Description | Tasks | [Batteries: PRA_D + FEP_v2]",
+        "context_terms": [
+          "EPINET: Early Psychosis Intervention Network",
+          "EPINET",
+          "Description | Tasks | [Batteries: PRA_D + FEP_v2]",
+          "PRA_D + FEP_v2",
+          "PRA_D",
+          "FEP_v2"
+        ],
+        "pages": [
+          7,
+          8,
+          9
+        ],
+        "segments": [
+          {
+            "page": 7,
+            "table_index": 1,
+            "header": true
+          },
+          {
+            "page": 8,
+            "table_index": 1,
+            "header": false
+          },
+          {
+            "page": 9,
+            "table_index": 1,
+            "header": false
+          }
+        ],
+        "confidence": 0.98,
+        "confidence_label": "high",
+        "original_headers": [
+          "[Order]",
+          "Domain",
+          "Subdomain",
+          "Test",
+          "Time",
+          "[Concrete ]"
+        ]
+      },
+      "routing_policy": {
+        "requires_explicit_context": true,
+        "context_terms": [
+          "EPINET: Early Psychosis Intervention Network",
+          "EPINET",
+          "Description | Tasks | [Batteries: PRA_D + FEP_v2]",
+          "PRA_D + FEP_v2",
+          "PRA_D",
+          "FEP_v2"
+        ]
+      },
+      "table_provenance": {
+        "pages": [
+          7,
+          8,
+          9
+        ],
+        "segments": [
+          {
+            "page": 7,
+            "table_index": 1,
+            "header": true
+          },
+          {
+            "page": 8,
+            "table_index": 1,
+            "header": false
+          },
+          {
+            "page": 9,
+            "table_index": 1,
+            "header": false
+          }
+        ],
+        "confidence": 0.98
+      }
+    },
+    {
+      "dataset_id": "standard_batteries__clinical__table_4",
+      "source_id": "standard_batteries",
+      "display_name": "Standard Batteries - Clinical",
+      "citation_name": "standard_batteries.pdf",
+      "source_type": "pdf_table",
+      "authority": "extracted_structured",
+      "authoritative_for": [],
+      "version": "auto",
+      "topics": [],
+      "origin": "pdf_table",
+      "store_path": "stores/pdf_tables/standard_batteries/standard_batteries__clinical__table_4.json",
+      "profile_path": "stores/pdf_table_profiles/standard_batteries__clinical__table_4.json",
+      "profile": {
+        "schema_version": 1,
+        "dataset_id": "standard_batteries__clinical__table_4",
+        "display_name": "Standard Batteries - Clinical",
+        "citation_name": "standard_batteries.pdf",
+        "authority": "extracted_structured",
+        "record_count": 11,
+        "fields": [
+          {
+            "name": "order",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 1,
+            "samples": [
+              "?"
+            ],
+            "identifier_candidate": false
+          },
+          {
+            "name": "domain",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 5,
+            "samples": [
+              "Executive Function",
+              "Episodic Memory",
+              "Complex Cognition",
+              "Social Cognition",
+              "Sensorimotor Speed"
+            ],
+            "identifier_candidate": false
+          },
+          {
+            "name": "subdomain",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 10,
+            "samples": [
+              "Abstraction / Mental Flexibility; Working Memory",
+              "Sustained Attention",
+              "Vigilant Attention",
+              "Visuomotor Set-Shifting",
+              "Processing Speed"
+            ],
+            "identifier_candidate": false
+          },
+          {
+            "name": "test",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 11,
+            "samples": [
+              "Abstraction Inhibition and Memory Test",
+              "Penn Continuous Performance Test",
+              "Psychomotor Vigilance Test",
+              "Penn Trailmaking Test B",
+              "Digit-Symbol Substitution Test"
+            ],
+            "identifier_candidate": true
+          },
+          {
+            "name": "time",
+            "type": "null",
+            "nullable": true,
+            "null_count": 11,
+            "distinct_count": 0,
+            "samples": [],
+            "identifier_candidate": false
+          },
+          {
+            "name": "concrete",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 10,
+            "samples": [
+              "aim-a-3.01-cat-ff",
+              "cpt-1.00-s-ff",
+              "pvt-b-5.00-ff",
+              "trail_making-b_2.01-ff",
+              "digsym_a-1.00-s-ff"
+            ],
+            "identifier_candidate": false
+          }
+        ],
+        "origin": "pdf_table",
+        "parent_source_id": "standard_batteries",
+        "section_heading": "Clinical",
+        "context_text": null,
+        "context_terms": [
+          "Clinical battery"
+        ],
+        "pages": [
+          10,
+          11
+        ],
+        "segments": [
+          {
+            "page": 10,
+            "table_index": 1,
+            "header": true
+          },
+          {
+            "page": 11,
+            "table_index": 1,
+            "header": false
+          }
+        ],
+        "confidence": 0.98,
+        "confidence_label": "high",
+        "original_headers": [
+          "[Order]",
+          "Domain",
+          "Subdomain",
+          "Test",
+          "Time",
+          "Concrete"
+        ]
+      },
+      "routing_policy": {
+        "requires_explicit_context": true,
+        "context_terms": [
+          "Clinical battery"
+        ]
+      },
+      "table_provenance": {
+        "pages": [
+          10,
+          11
+        ],
+        "segments": [
+          {
+            "page": 10,
+            "table_index": 1,
+            "header": true
+          },
+          {
+            "page": 11,
+            "table_index": 1,
+            "header": false
+          }
+        ],
+        "confidence": 0.98
+      }
+    },
+    {
+      "dataset_id": "standard_batteries__executive__table_5",
+      "source_id": "standard_batteries",
+      "display_name": "Standard Batteries - Executive",
+      "citation_name": "standard_batteries.pdf",
+      "source_type": "pdf_table",
+      "authority": "extracted_structured",
+      "authoritative_for": [],
+      "version": "auto",
+      "topics": [],
+      "origin": "pdf_table",
+      "store_path": "stores/pdf_tables/standard_batteries/standard_batteries__executive__table_5.json",
+      "profile_path": "stores/pdf_table_profiles/standard_batteries__executive__table_5.json",
+      "profile": {
+        "schema_version": 1,
+        "dataset_id": "standard_batteries__executive__table_5",
+        "display_name": "Standard Batteries - Executive",
+        "citation_name": "standard_batteries.pdf",
+        "authority": "extracted_structured",
+        "record_count": 6,
+        "fields": [
+          {
+            "name": "order",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 6,
+            "samples": [
+              "1",
+              "2",
+              "3-1",
+              "3-2",
+              "4"
+            ],
+            "identifier_candidate": true
+          },
+          {
+            "name": "domain",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 2,
+            "samples": [
+              "Executive Function",
+              "Episodic Memory"
+            ],
+            "identifier_candidate": false
+          },
+          {
+            "name": "subdomain",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 6,
+            "samples": [
+              "Abstraction / Mental Flexibility; Working Memory",
+              "Sustained Attention",
+              "Processing Speed",
+              "Incidental Memory",
+              "Vigilant Attention"
+            ],
+            "identifier_candidate": true
+          },
+          {
+            "name": "test",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 6,
+            "samples": [
+              "Abstraction Inhibition and Memory Test",
+              "Penn Continuous Performance Test",
+              "Digit-Symbol Substitution Test",
+              "Digit Symbol Recall Test",
+              "Psychomotor Vigilance Test"
+            ],
+            "identifier_candidate": true
+          },
+          {
+            "name": "time",
+            "type": "null",
+            "nullable": true,
+            "null_count": 6,
+            "distinct_count": 0,
+            "samples": [],
+            "identifier_candidate": false
+          },
+          {
+            "name": "concrete",
+            "type": "string",
+            "nullable": false,
+            "null_count": 0,
+            "distinct_count": 5,
+            "samples": [
+              "aim-a-3.01-cat-ff",
+              "cpt-1.00-s-ff",
+              "digsym_a-1.00-s-ff",
+              "pvt-b-5.00-ff",
+              "trail_making-b_2.01-ff"
+            ],
+            "identifier_candidate": false
+          }
+        ],
+        "origin": "pdf_table",
+        "parent_source_id": "standard_batteries",
+        "section_heading": "Executive",
+        "context_text": "Description | Tasks | [Battery: UberExec]",
+        "context_terms": [
+          "Executive battery",
+          "Description | Tasks | [Battery: UberExec]",
+          "UberExec"
+        ],
+        "pages": [
+          11,
+          12
+        ],
+        "segments": [
+          {
+            "page": 11,
+            "table_index": 2,
+            "header": true
+          },
+          {
+            "page": 12,
+            "table_index": 1,
+            "header": false
+          }
+        ],
+        "confidence": 0.98,
+        "confidence_label": "high",
+        "original_headers": [
+          "[Order]",
+          "Domain",
+          "Subdomain",
+          "Test",
+          "Time",
+          "[Concrete ]"
+        ]
+      },
+      "routing_policy": {
+        "requires_explicit_context": true,
+        "context_terms": [
+          "Executive battery",
+          "Description | Tasks | [Battery: UberExec]",
+          "UberExec"
+        ]
+      },
+      "table_provenance": {
+        "pages": [
+          11,
+          12
+        ],
+        "segments": [
+          {
+            "page": 11,
+            "table_index": 2,
+            "header": true
+          },
+          {
+            "page": 12,
+            "table_index": 1,
+            "header": false
+          }
+        ],
+        "confidence": 0.98
+      }
+    }
+  ]
+}

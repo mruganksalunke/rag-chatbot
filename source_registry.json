@@ -93,6 +93,22 @@
       "active": true,
       "topics": [],
       "skip_pages": []
+    },
+    {
+      "source_id": "site_battery_summary",
+      "path": "structured_data/site_battery_summary.csv",
+      "display_name": "Site Battery Summary",
+      "citation_name": "site_battery_summary.csv",
+      "source_type": "csv",
+      "content_type": "structured",
+      "index_mode": "structured",
+      "authority": "authoritative_structured",
+      "authoritative_for": [],
+      "version": "auto",
+      "active": true,
+      "topics": [],
+      "schema": "auto",
+      "skip_pages": []
     }
   ]
 }

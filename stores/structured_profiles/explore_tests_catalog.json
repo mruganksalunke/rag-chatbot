@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "dataset_id": "explore_tests_catalog",
+  "display_name": "PennCNB Explore Tests Catalog",
+  "citation_name": "Explore_Tests_Content.pdf",
+  "authority": "authoritative_structured",
+  "record_count": 28,
+  "fields": [
+    {
+      "name": "domain",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 6,
+      "samples": [
+        "Executive Function",
+        "Episodic Memory",
+        "Complex Cognition",
+        "Social Cognition",
+        "Reward Processing"
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "subdomain",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 27,
+      "samples": [
+        "Abstraction / Mental Flexibility; Working Memory",
+        "Sustained Attention",
+        "Response Inhibition",
+        "Working Memory",
+        "Processing Speed"
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "test_name",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 28,
+      "samples": [
+        "Abstraction Inhibition and Memory Test",
+        "Penn Continuous Performance Test",
+        "Go/No-Go Test",
+        "Penn N-Back Test",
+        "Digit-Symbol Substitution Test"
+      ],
+      "identifier_candidate": true
+    },
+    {
+      "name": "duration_minutes",
+      "type": "number",
+      "nullable": true,
+      "null_count": 9,
+      "distinct_count": 9,
+      "samples": [
+        10,
+        5,
+        3.5,
+        3,
+        1.5
+      ],
+      "identifier_candidate": false,
+      "min": 1.5,
+      "max": 10.0
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 1,
+      "samples": [
+        "Explore_Tests_Content.pdf"
+      ],
+      "identifier_candidate": false
+    },
+    {
+      "name": "page",
+      "type": "integer",
+      "nullable": false,
+      "null_count": 0,
+      "distinct_count": 3,
+      "samples": [
+        1,
+        2,
+        3
+      ],
+      "identifier_candidate": false,
+      "min": 1.0,
+      "max": 3.0
+    }
+  ]
+}

@@ -151,6 +151,11 @@ def build_debug_summary(trace, runtime_seconds):
         "runtime_seconds": round(runtime_seconds, 2),
     }
 
+    dynamic_result = trace.get("dynamic_structured_result")
+    if isinstance(dynamic_result, dict):
+        summary["structured_dataset"] = dynamic_result.get("dataset_id")
+        summary["structured_matches"] = dynamic_result.get("matched_record_count")
+
     refinement = evidence_refinement_summary(trace)
     if refinement:
         summary["evidence_refinement"] = refinement
@@ -186,6 +191,13 @@ def render_debug(summary):
         "**Runtime:** "
         f"{summary.get('runtime_seconds', 0):.2f} seconds"
     )
+
+    if summary.get("structured_dataset"):
+        st.markdown(
+            "**Structured dataset:** "
+            f"`{summary['structured_dataset']}` "
+            f"({summary.get('structured_matches', 0)} matching records)"
+        )
 
     names = summary.get("result_test_names", [])
     if names:

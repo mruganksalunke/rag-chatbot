@@ -53,6 +53,19 @@ from conversation_shell import (
     get_conversation_shell_response,
 )
 
+from structured_router import (
+    route_structured_question,
+)
+
+from structured_query import (
+    execute_structured_query,
+)
+
+from structured_answer import (
+    LEGACY_TEST_DATASET_ID,
+    answer_structured_result,
+)
+
 
 RETRIEVAL_TOP_K = 10
 RERANK_TOP_K = 4
@@ -1949,6 +1962,61 @@ def process_question(
             "answer_verification": None,
             "hybrid_plan": None,
             "hybrid_result": None,
+        }
+
+    # Phase 8.2 dynamic structured-data path. The historical Explore Tests
+    # catalog remains on its existing, heavily regression-tested route. New
+    # CSV/XLSX/JSON datasets are discovered from the structured manifest and
+    # queried deterministically without hardcoding their field names here.
+    dynamic_structured_route = route_structured_question(
+        resolved_question,
+        exclude_dataset_ids={LEGACY_TEST_DATASET_ID},
+    )
+
+    if dynamic_structured_route.get("use_structured"):
+        dynamic_structured_result = execute_structured_query(
+            dynamic_structured_route["query"]
+        )
+        answer = answer_structured_result(
+            resolved_question,
+            dynamic_structured_result,
+        )
+        route = "structured_dynamic"
+
+        result_test_names = []
+        for record in dynamic_structured_result.get("projected_records", []):
+            name = record.get("test_name")
+            if isinstance(name, str) and name in TEST_NAMES and name not in result_test_names:
+                result_test_names.append(name)
+
+        if session_state is not None:
+            session_state.add_turn(
+                user_question=question,
+                resolved_question=resolved_question,
+                assistant_answer=answer,
+                route=route,
+                result_test_names=result_test_names,
+            )
+
+        return {
+            "answer": answer,
+            "route": route,
+            "conversation_intent": None,
+            "resolved_question": resolved_question,
+            "scope_test_names": scope_test_names,
+            "result_test_names": result_test_names,
+            "context_resolution": resolution,
+            "catalog_attempt": None,
+            "planner_plan": None,
+            "planned_result": None,
+            "simple_rag_plan": None,
+            "evidence": [],
+            "evidence_assessment": None,
+            "answer_verification": None,
+            "hybrid_plan": None,
+            "hybrid_result": None,
+            "dynamic_structured_route": dynamic_structured_route,
+            "dynamic_structured_result": dynamic_structured_result,
         }
 
     planner_plan = route_multi_need_question(

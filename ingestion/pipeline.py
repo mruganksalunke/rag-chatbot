@@ -11,7 +11,13 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from .adapters import build_json_chunks, build_pdf_chunks, load_json_source
+from .adapters import (
+    PDF_TABLE_FORMAT_VERSION,
+    build_pdf_chunks,
+    build_structured_chunks,
+    extract_pdf_table_datasets,
+    load_structured_records,
+)
 from .embeddings import (
     DEFAULT_EMBEDDING_MODEL,
     embed_chunks,
@@ -19,11 +25,12 @@ from .embeddings import (
     save_embedding_cache,
 )
 from .models import SourceConfig, ValidationReport
-from .registry import load_registry, select_sources, sync_registry_with_documents
+from .registry import load_registry, select_sources, sync_registry_with_sources
+from .schema import build_schema_profile
 from .validate import (
-    validate_json_output,
     validate_pdf_output,
     validate_source_file,
+    validate_structured_records,
 )
 
 
@@ -32,8 +39,11 @@ REPORT_FILE = Path("stores/last_ingestion_report.json")
 COMBINED_DOCUMENT_STORE = Path("stores/documents.json")
 COMBINED_EMBEDDINGS = Path("stores/embeddings.npy")
 COMBINED_CHUNK_INDEX = Path("stores/chunk_index.json")
+COMBINED_STRUCTURED_MANIFEST = Path("stores/structured_manifest.json")
 LEGACY_CHUNKS = Path("processed_chunks.json")
 LEGACY_EMBEDDINGS = Path("embeddings.npy")
+STRUCTURED_FORMAT_VERSION = "8.2.0"
+MIXED_PDF_FORMAT_VERSION = "8.3.0"
 
 
 def utc_now() -> str:
@@ -105,11 +115,15 @@ def load_state(project_root: Path) -> Dict[str, Any]:
 
 
 def source_cache_paths(project_root: Path, source: SourceConfig) -> Dict[str, Path]:
+    pdf_tables_dir = project_root / "stores" / "pdf_tables" / source.source_id
     return {
         "chunks": project_root / "stores" / "documents" / f"{source.source_id}.json",
         "structured": project_root / "stores" / "structured" / f"{source.source_id}.json",
+        "profile": project_root / "stores" / "structured_profiles" / f"{source.source_id}.json",
         "embeddings": project_root / "stores" / "embeddings" / f"{source.source_id}.npy",
         "embedding_ids": project_root / "stores" / "embeddings" / f"{source.source_id}.chunk_ids.json",
+        "pdf_tables_dir": pdf_tables_dir,
+        "pdf_tables_manifest": pdf_tables_dir / "manifest.json",
     }
 
 
@@ -119,6 +133,40 @@ def source_needs_rag(source: SourceConfig) -> bool:
 
 def source_needs_structured(source: SourceConfig) -> bool:
     return source.index_mode in {"structured", "both"}
+
+
+def source_uses_pdf_tables(source: SourceConfig) -> bool:
+    # v8.3 table extraction is deliberately limited to mixed PDFs. Pure prose
+    # PDFs remain RAG-only, and ordinary CSV/XLSX/JSON structured sources keep
+    # their v8.2 path.
+    return source.source_type == "pdf" and source.content_type == "mixed"
+
+
+def pdf_table_state_current(
+    source: SourceConfig,
+    state_entry: Dict[str, Any],
+    cache_paths: Dict[str, Path],
+) -> bool:
+    if not source_uses_pdf_tables(source):
+        return True
+
+    manifest_path = cache_paths["pdf_tables_manifest"]
+    if state_entry.get("pdf_table_format_version") != PDF_TABLE_FORMAT_VERSION:
+        return False
+    if not manifest_path.exists():
+        return False
+
+    # A previous extraction attempt may have been persisted as degraded (for
+    # example, because pdfplumber was unavailable).  Degraded output is not a
+    # successful table-extraction cache and must be retried on the next normal
+    # ingestion run once the environment is fixed.
+    try:
+        with manifest_path.open("r", encoding="utf-8") as handle:
+            manifest = json.load(handle)
+    except (OSError, json.JSONDecodeError):
+        return False
+
+    return manifest.get("status") == "ready"
 
 
 def source_is_current(
@@ -146,10 +194,101 @@ def source_is_current(
         if state_entry.get("embedding_model") != embedding_model:
             return False
 
-    if source_needs_structured(source) and not cache_paths["structured"].exists():
-        return False
+    if source_needs_structured(source):
+        if not cache_paths["structured"].exists():
+            return False
+        if not cache_paths["profile"].exists():
+            return False
 
     return state_entry.get("status") == "ready"
+
+
+def persist_pdf_table_output(
+    project_root: Path,
+    source: SourceConfig,
+    output: Dict[str, Any],
+) -> Dict[str, Any]:
+    caches = source_cache_paths(project_root, source)
+    base_dir = caches["pdf_tables_dir"]
+    base_dir.mkdir(parents=True, exist_ok=True)
+    profile_dir = project_root / "stores" / "pdf_table_profiles"
+    profile_dir.mkdir(parents=True, exist_ok=True)
+
+    manifest_datasets: List[Dict[str, Any]] = []
+    for dataset in output.get("datasets", []):
+        dataset_id = dataset["dataset_id"]
+        records = dataset.get("records", [])
+        store_path = base_dir / f"{dataset_id}.json"
+        profile_path = profile_dir / f"{dataset_id}.json"
+
+        profile = build_schema_profile(
+            source_id=dataset_id,
+            display_name=dataset.get("display_name") or dataset_id,
+            citation_name=source.citation_name,
+            authority="extracted_structured",
+            records=records,
+        )
+        profile.update(
+            {
+                "origin": "pdf_table",
+                "parent_source_id": source.source_id,
+                "section_heading": dataset.get("section_heading"),
+                "context_text": dataset.get("context_text"),
+                "context_terms": dataset.get("context_terms", []),
+                "pages": dataset.get("pages", []),
+                "segments": dataset.get("segments", []),
+                "confidence": dataset.get("confidence"),
+                "confidence_label": dataset.get("confidence_label"),
+                "original_headers": dataset.get("original_headers", []),
+            }
+        )
+
+        atomic_write_json(store_path, records)
+        atomic_write_json(profile_path, profile)
+
+        manifest_datasets.append(
+            {
+                "dataset_id": dataset_id,
+                "source_id": source.source_id,
+                "display_name": dataset.get("display_name") or dataset_id,
+                "citation_name": source.citation_name,
+                "source_type": "pdf_table",
+                "authority": "extracted_structured",
+                "authoritative_for": [],
+                "version": source.version,
+                "topics": list(source.topics),
+                "origin": "pdf_table",
+                "store_path": store_path.relative_to(project_root).as_posix(),
+                "profile_path": profile_path.relative_to(project_root).as_posix(),
+                "profile": profile,
+                "routing_policy": {
+                    "requires_explicit_context": True,
+                    "context_terms": dataset.get("context_terms", []),
+                },
+                "table_provenance": {
+                    "pages": dataset.get("pages", []),
+                    "segments": dataset.get("segments", []),
+                    "confidence": dataset.get("confidence"),
+                },
+            }
+        )
+
+    source_manifest = {
+        "format_version": PDF_TABLE_FORMAT_VERSION,
+        "source_id": source.source_id,
+        "source": source.citation_name,
+        "status": output.get("status", "ready"),
+        "error": output.get("error"),
+        "stats": output.get("stats", {}),
+        "candidate_segments": output.get("candidate_segments", []),
+        "rejected_datasets": [
+            {key: value for key, value in item.items() if key != "records"}
+            for item in output.get("rejected_datasets", [])
+        ],
+        "datasets": manifest_datasets,
+    }
+    atomic_write_json(caches["pdf_tables_manifest"], source_manifest)
+    return source_manifest
 
 
 def process_source(
@@ -177,9 +316,15 @@ def process_source(
         )
 
     content_hash = sha256_file(source_path)
-    config_hash = sha256_json(source.config_fingerprint_payload())
+    config_payload: Any = source.config_fingerprint_payload()
+    if source_needs_structured(source):
+        config_payload = {
+            "source": config_payload,
+            "structured_format_version": STRUCTURED_FORMAT_VERSION,
+        }
+    config_hash = sha256_json(config_payload)
 
-    current = source_is_current(
+    base_current = source_is_current(
         source,
         state_entry,
         content_hash,
@@ -187,8 +332,15 @@ def process_source(
         caches,
         embedding_model,
     )
+    tables_current = pdf_table_state_current(source, state_entry, caches)
 
-    if current and not force and not force_embed and not validate_only:
+    if (
+        base_current
+        and tables_current
+        and not force
+        and not force_embed
+        and not validate_only
+    ):
         return (
             {
                 "source_id": source.source_id,
@@ -201,6 +353,8 @@ def process_source(
                     "stats": {
                         "chunks": state_entry.get("chunk_count", 0),
                         "records": state_entry.get("record_count", 0),
+                        "pdf_table_datasets": state_entry.get("pdf_table_dataset_count", 0),
+                        "pdf_table_records": state_entry.get("pdf_table_record_count", 0),
                     },
                 },
             },
@@ -209,20 +363,18 @@ def process_source(
 
     chunks: List[Dict] = []
     structured_data: Any = None
+    structured_profile: Optional[Dict[str, Any]] = None
     report: ValidationReport
     record_count = 0
 
-    # If only embeddings are being forced and the extraction cache is valid,
-    # avoid reparsing the source file.
     can_reuse_chunks = (
-        force_embed
+        source_needs_rag(source)
+        and base_current
         and not force
-        and state_entry.get("content_hash") == content_hash
-        and state_entry.get("config_hash") == config_hash
         and caches["chunks"].exists()
     )
 
-    if can_reuse_chunks and source_needs_rag(source):
+    if can_reuse_chunks:
         with caches["chunks"].open("r", encoding="utf-8") as handle:
             chunks = json.load(handle)
         report = ValidationReport(
@@ -233,16 +385,24 @@ def process_source(
         output = build_pdf_chunks(source, source_path)
         chunks = output["chunks"] if source_needs_rag(source) else []
         report = validate_pdf_output(source, output["pages"], chunks)
-    elif source.source_type == "json":
-        structured_data = load_json_source(source_path)
-        record_count = len(structured_data) if isinstance(structured_data, list) else 1
+    elif source.source_type in {"json", "csv", "xlsx"}:
+        structured_data = load_structured_records(source, source_path)
+        record_count = len(structured_data)
         if source_needs_rag(source):
-            chunks = build_json_chunks(source, structured_data)
-        report = validate_json_output(
+            chunks = build_structured_chunks(source, structured_data)
+        report = validate_structured_records(
             source,
             structured_data,
             chunks if source_needs_rag(source) else None,
         )
+        if report.ok:
+            structured_profile = build_schema_profile(
+                source_id=source.source_id,
+                display_name=source.display_name,
+                citation_name=source.citation_name,
+                authority=source.authority,
+                records=structured_data,
+            )
     else:
         raise ValueError(f"No adapter for source_type={source.source_type}")
 
@@ -256,6 +416,43 @@ def process_source(
             state_entry,
         )
 
+    pdf_table_output: Optional[Dict[str, Any]] = None
+    should_extract_tables = (
+        source_uses_pdf_tables(source)
+        and (force or not tables_current or not base_current or validate_only)
+    )
+    if should_extract_tables:
+        try:
+            pdf_table_output = extract_pdf_table_datasets(source, source_path)
+            report.stats.update(
+                {
+                    "pdf_table_candidates": pdf_table_output.get("stats", {}).get("candidate_segments", 0),
+                    "pdf_table_datasets": pdf_table_output.get("stats", {}).get("published_datasets", 0),
+                    "pdf_table_records": pdf_table_output.get("stats", {}).get("published_records", 0),
+                }
+            )
+        except Exception as exc:
+            # A mixed document must remain usable as prose even if table
+            # extraction is not reliable. The failure is recorded as a warning,
+            # never promoted to an authoritative structured source.
+            report.warnings.append(f"PDF table extraction skipped: {exc}")
+            pdf_table_output = {
+                "format_version": PDF_TABLE_FORMAT_VERSION,
+                "source_id": source.source_id,
+                "source": source.citation_name,
+                "status": "degraded",
+                "error": str(exc),
+                "candidate_segments": [],
+                "datasets": [],
+                "rejected_datasets": [],
+                "stats": {
+                    "candidate_segments": 0,
+                    "published_datasets": 0,
+                    "rejected_datasets": 0,
+                    "published_records": 0,
+                },
+            }
+
     if validate_only:
         return (
             {
@@ -266,20 +463,31 @@ def process_source(
             state_entry,
         )
 
-    # Persist normalized per-source stores only after successful validation.
     if source_needs_rag(source) and not can_reuse_chunks:
         atomic_write_json(caches["chunks"], chunks)
 
     if source_needs_structured(source):
         if structured_data is None:
-            if source.source_type == "json":
-                structured_data = load_json_source(source_path)
-            else:
-                # Phase 8.1 supports structured publication from JSON only.
-                raise ValueError(
-                    f"Structured publication for {source.source_type} is not supported yet."
-                )
+            structured_data = load_structured_records(source, source_path)
+            record_count = len(structured_data)
+        if structured_profile is None:
+            structured_profile = build_schema_profile(
+                source_id=source.source_id,
+                display_name=source.display_name,
+                citation_name=source.citation_name,
+                authority=source.authority,
+                records=structured_data,
+            )
         atomic_write_json(caches["structured"], structured_data)
+        atomic_write_json(caches["profile"], structured_profile)
+
+    table_manifest: Optional[Dict[str, Any]] = None
+    if source_uses_pdf_tables(source):
+        if pdf_table_output is not None:
+            table_manifest = persist_pdf_table_output(project_root, source, pdf_table_output)
+        elif caches["pdf_tables_manifest"].exists():
+            with caches["pdf_tables_manifest"].open("r", encoding="utf-8") as handle:
+                table_manifest = json.load(handle)
 
     if source_needs_rag(source):
         if no_embed:
@@ -288,7 +496,7 @@ def process_source(
             should_embed = (
                 force
                 or force_embed
-                or not current
+                or not base_current
                 or state_entry.get("embedding_model") != embedding_model
             )
             if should_embed:
@@ -305,6 +513,7 @@ def process_source(
     else:
         embedding_action = "not applicable"
 
+    table_stats = (table_manifest or {}).get("stats", {})
     new_state = {
         "source_id": source.source_id,
         "status": "ready" if not no_embed or not source_needs_rag(source) else "processed_unpublished",
@@ -321,6 +530,12 @@ def process_source(
         ),
         "chunk_count": len(chunks),
         "record_count": record_count,
+        "field_count": (len(structured_profile.get("fields", [])) if structured_profile else state_entry.get("field_count", 0)),
+        "pdf_table_format_version": (
+            PDF_TABLE_FORMAT_VERSION if source_uses_pdf_tables(source) else None
+        ),
+        "pdf_table_dataset_count": table_stats.get("published_datasets", 0),
+        "pdf_table_record_count": table_stats.get("published_records", 0),
         "last_successful_ingestion": utc_now(),
     }
 
@@ -337,7 +552,6 @@ def process_source(
         },
         new_state,
     )
-
 
 def load_source_chunks(project_root: Path, source: SourceConfig) -> List[Dict]:
     path = source_cache_paths(project_root, source)["chunks"]
@@ -427,6 +641,80 @@ def build_combined_active_store(
     }
 
 
+def build_structured_manifest(
+    project_root: Path,
+    sources: Sequence[SourceConfig],
+) -> Dict[str, Any]:
+    datasets: List[Dict[str, Any]] = []
+
+    # Native v8.2 structured sources.
+    for source in sources:
+        if not source.active or not source_needs_structured(source):
+            continue
+        caches = source_cache_paths(project_root, source)
+        if not caches["profile"].exists() or not caches["structured"].exists():
+            raise FileNotFoundError(
+                f"Missing structured cache/profile for active source '{source.source_id}'. "
+                "Run ingestion for that source again."
+            )
+        with caches["profile"].open("r", encoding="utf-8") as handle:
+            profile = json.load(handle)
+        datasets.append(
+            {
+                "dataset_id": source.source_id,
+                "source_id": source.source_id,
+                "display_name": source.display_name,
+                "citation_name": source.citation_name,
+                "source_type": source.source_type,
+                "authority": source.authority,
+                "authoritative_for": list(source.authoritative_for),
+                "version": source.version,
+                "topics": list(source.topics),
+                "origin": "native_structured",
+                "store_path": caches["structured"].relative_to(project_root).as_posix(),
+                "profile_path": caches["profile"].relative_to(project_root).as_posix(),
+                "profile": profile,
+            }
+        )
+
+    # v8.3 high-confidence tables extracted from mixed PDFs. These are virtual
+    # datasets: the PDF remains the source of record and prose still goes to RAG.
+    for source in sources:
+        if not source.active or not source_uses_pdf_tables(source):
+            continue
+        caches = source_cache_paths(project_root, source)
+        if not caches["pdf_tables_manifest"].exists():
+            continue
+        with caches["pdf_tables_manifest"].open("r", encoding="utf-8") as handle:
+            table_manifest = json.load(handle)
+        for dataset in table_manifest.get("datasets", []):
+            datasets.append(dataset)
+
+    # Dataset IDs must remain globally unique because the dynamic router uses
+    # them as deterministic execution keys.
+    dataset_ids = [item.get("dataset_id") for item in datasets]
+    duplicates = sorted(
+        {dataset_id for dataset_id in dataset_ids if dataset_ids.count(dataset_id) > 1}
+    )
+    if duplicates:
+        raise ValueError(
+            "Duplicate structured dataset_id values after mixed-PDF extraction: "
+            + ", ".join(str(item) for item in duplicates)
+        )
+
+    manifest = {
+        "schema_version": 2,
+        "generated_at": utc_now(),
+        "datasets": datasets,
+    }
+    atomic_write_json(project_root / COMBINED_STRUCTURED_MANIFEST, manifest)
+    return {
+        "datasets": len(datasets),
+        "dataset_ids": [item["dataset_id"] for item in datasets],
+        "pdf_table_datasets": sum(item.get("origin") == "pdf_table" for item in datasets),
+    }
+
+
 def run_pipeline(
     project_root: Path,
     registry_path: Optional[Path] = None,
@@ -442,7 +730,7 @@ def run_pipeline(
     # Normal maintainer workflow: drop an approved PDF into documents/ and run
     # `python ingest.py`. The registry remains the internal source manifest, but
     # users no longer need to edit it for ordinary PDF additions.
-    auto_registered_sources = sync_registry_with_documents(
+    auto_registered_sources = sync_registry_with_sources(
         project_root=project_root,
         registry_path=registry_path,
     )
@@ -499,12 +787,18 @@ def run_pipeline(
             entry["active"] = registry_by_id[source_id].active
 
     publication = None
-    if not validate_only and not failed and not no_embed:
-        publication = build_combined_active_store(
+    structured_publication = None
+    if not validate_only and not failed:
+        structured_publication = build_structured_manifest(
             project_root,
             sources,
-            embedding_model,
         )
+        if not no_embed:
+            publication = build_combined_active_store(
+                project_root,
+                sources,
+                embedding_model,
+            )
 
     state["last_run"] = utc_now()
     if not validate_only:
@@ -519,6 +813,7 @@ def run_pipeline(
         "auto_registered_sources": auto_registered_sources,
         "sources": results,
         "publication": publication,
+        "structured_publication": structured_publication,
         "ok": not failed,
     }
     atomic_write_json(project_root / REPORT_FILE, report)
@@ -532,11 +827,12 @@ def print_report(report: Dict[str, Any]) -> None:
 
     auto_registered = report.get("auto_registered_sources", [])
     if auto_registered:
-        print("\nAuto-registered new PDF source(s):")
+        print("\nAuto-registered new source(s):")
         for item in auto_registered:
             print(
                 f"  {item['citation_name']} -> "
-                f"source_id={item['source_id']}"
+                f"source_id={item['source_id']} "
+                f"type={item.get('source_type', 'unknown')}"
             )
 
     for item in report["sources"]:
@@ -559,6 +855,16 @@ def print_report(report: Dict[str, Any]) -> None:
         print(f"  chunks: {publication['chunks']}")
         print(f"  embeddings: {publication['embedding_shape']}")
         print("  compatibility outputs: processed_chunks.json, embeddings.npy")
+
+    if report.get("structured_publication"):
+        structured_publication = report["structured_publication"]
+        print("\nActive structured manifest published:")
+        print(f"  datasets: {structured_publication['datasets']}")
+        if structured_publication.get("dataset_ids"):
+            print("  dataset_ids: " + ", ".join(structured_publication["dataset_ids"]))
+        if structured_publication.get("pdf_table_datasets") is not None:
+            print(f"  extracted PDF table datasets: {structured_publication['pdf_table_datasets']}")
+        print("  manifest: stores/structured_manifest.json")
 
     print("\nResult:", "PASS" if report["ok"] else "FAIL")
     print("Report: stores/last_ingestion_report.json")

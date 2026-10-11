@@ -1,0 +1,9 @@
+site_id,battery,language,participant_count,active,launch_date
+PHL01,PNC,English,120,true,2026-01-15
+NYC02,AMP-SCZ,Spanish,80,true,2026-02-01
+BOS03,PNC,English,45,false,2025-11-20
+CHI04,EPINET,German,150,true,2026-03-10
+SEA05,Clinical,English,62,true,2026-04-05
+DAL06,Executive,English,95,false,2025-12-12
+MIA07,AMP-SCZ,Spanish,110,true,2026-05-18
+SFO08,PNC,Mandarin,135,true,2026-06-02
