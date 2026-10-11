@@ -244,6 +244,7 @@ def standalone_resolution(question):
         "can_resolve": True,
         "resolved_question": question,
         "scope_test_names": [],
+        "conversation_meta": False,
     }
 
 
@@ -253,6 +254,7 @@ def unresolved_resolution(question):
         "can_resolve": False,
         "resolved_question": question,
         "scope_test_names": [],
+        "conversation_meta": False,
     }
 
 
@@ -330,11 +332,13 @@ RULES:
 
 3. Do not add new PennCNB facts.
 
-4. If the current question is already standalone, return it
+4. If the current question is already a standalone PennCNB information
+   question, and it is NOT a conversation-meta question, return it
    unchanged with:
    - needs_context = false
    - can_resolve = true
    - scope_test_names = []
+   - conversation_meta = false
 
 5. If words such as "those", "these", "them", "they", "it",
    "the second one", "which one", or similar expressions refer
@@ -410,15 +414,60 @@ RULES:
     include the explicit test name(s) in resolved_question so
     document retrieval has the entity names available.
 
-11. If the reference is ambiguous or cannot be resolved from the
+11. CURRENT-TURN PRECEDENCE:
+
+    An explicit concept, feature, workflow, object, or subject introduced
+    in the CURRENT USER QUESTION takes precedence over an older
+    conversational subject.
+
+    Conversation history is used to fill in genuinely missing information,
+    such as pronouns, ellipsis, omitted test names, or references like
+    "those". It must not overwrite an explicit current-turn topic.
+
+    Example:
+
+    Earlier topic:
+    ProctTrack
+
+    Current:
+    "How do I check the history of assessments I conducted?"
+
+    This is a new explicit topic. Keep the question about assessment
+    history. Do not rewrite it as a ProctTrack question just because
+    ProctTrack was discussed earlier.
+
+12. CONVERSATION-META QUESTIONS:
+
+    Some follow-ups ask about the conversation itself rather than asking
+    for a PennCNB fact.
+
+    Examples:
+    - "Are you still talking about ProctTrack?"
+    - "Was your previous answer about Assessment History?"
+    - "What were you referring to?"
+    - "Did you mean X or Y?"
+
+    For a conversation-meta question:
+    - conversation_meta = true
+    - needs_context = true
+    - can_resolve = true
+    - keep resolved_question as the user's current wording
+    - scope_test_names = []
+
+    Do NOT convert a conversation-meta question into a PennCNB factual
+    question. A downstream conversation-history route will answer it from
+    the immediately preceding turn.
+
+13. If the reference is ambiguous or cannot be resolved from the
     available history:
     - needs_context = true
     - can_resolve = false
     - scope_test_names = []
+    - conversation_meta = false
 
-12. Do not answer the question.
+14. Do not answer the question.
 
-13. Return ONLY valid JSON.
+15. Return ONLY valid JSON.
 
 OUTPUT SCHEMA:
 
@@ -428,7 +477,8 @@ OUTPUT SCHEMA:
     "resolved_question": "...",
     "scope_test_names": [
         "Exact Test Name"
-    ]
+    ],
+    "conversation_meta": false
 }}
 """
 
@@ -464,6 +514,11 @@ OUTPUT SCHEMA:
         [],
     )
 
+    conversation_meta = parsed.get(
+        "conversation_meta",
+        False,
+    )
+
     if not isinstance(needs_context, bool):
         needs_context = contains_context_reference(
             question
@@ -477,6 +532,21 @@ OUTPUT SCHEMA:
 
     if not isinstance(scope_values, list):
         scope_values = []
+
+    if not isinstance(conversation_meta, bool):
+        conversation_meta = False
+
+    # Conversation-meta questions are deliberately not rewritten into
+    # document questions. They are answered from the immediately preceding
+    # conversation turn by chatbot.py.
+    if conversation_meta:
+        return {
+            "needs_context": True,
+            "can_resolve": True,
+            "resolved_question": question.strip(),
+            "scope_test_names": [],
+            "conversation_meta": True,
+        }
 
     canonical_scope = []
     invalid_scope = False
@@ -536,4 +606,5 @@ OUTPUT SCHEMA:
         "can_resolve": can_resolve,
         "resolved_question": resolved_question,
         "scope_test_names": canonical_scope,
+        "conversation_meta": False,
     }

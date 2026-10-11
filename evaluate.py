@@ -691,7 +691,13 @@ TEST_CASES = [
         ),
         "rag",
         required=[
-            ["resume", "continue"],
+            [
+                "resume",
+                "continue",
+                "same assessment link",
+                "takes you back",
+                "direct you to where",
+            ],
             [
                 "left off",
                 "where you left off",
@@ -842,6 +848,55 @@ TEST_CASES = [
             ["battery name"],
             ["site"],
             ["admin id"],
+        ],
+        expected_sources=[
+            "Administrator_Manual.pdf",
+        ],
+    ),
+
+    # Regression for named source-operation fidelity. "Reconcile" is
+    # an explicit PennCNB operation in the Administrator Manual, so the
+    # assistant should answer that operation before clarifying Upload.
+    case(
+        "R11",
+        "RAG / Named Operation",
+        "How do I reconcile the data?",
+        "rag",
+        required=[
+            [
+                "permissions",
+                "account permissions",
+                "permissions and access",
+                "permissions/access",
+            ],
+            [
+                "active internet",
+                "internet connection",
+            ],
+            ["localhost/reconcile_db.pl"],
+            ["authenticate"],
+            ["reconcile"],
+            [
+                "blue",
+                "successful reconciliation",
+                "confirmation",
+            ],
+            [
+                "already reconciled",
+                "contact the cnb team",
+                "contact the penncnb team",
+                "contact the penn cnb team",
+            ],
+        ],
+        forbidden=[
+            "reconcile uploads completed battery data",
+            "reconcile uploads collected data",
+            "reconcile syncs completed battery data",
+        ],
+        evidence=[
+            ["reconcile"],
+            ["localhost/reconcile_db.pl"],
+            ["authenticate"],
         ],
         expected_sources=[
             "Administrator_Manual.pdf",

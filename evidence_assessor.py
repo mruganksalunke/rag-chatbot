@@ -263,6 +263,7 @@ def fallback_rag_assessment(packet, allow_retry):
         "question": packet.get("question", ""),
         "status": "insufficient",
         "answerable": False,
+        "partial_support": False,
         "authority": "supporting_prose",
         "supporting_evidence_ids": [],
         "conflicting_evidence_ids": [],
@@ -347,7 +348,19 @@ SUFFICIENCY RULES:
    laptop conditions vs general administration.
 
 9. If the evidence is only topically related or does not establish the
-   requested claim, classify it as insufficient.
+   requested claim, classify it as insufficient and set partial_support
+   to false.
+
+9a. PARTIAL DIRECT SUPPORT:
+    If the evidence directly supports a meaningful part of the exact
+    requested need but does not yet cover all essential requested facets,
+    keep status as insufficient but set partial_support to true. List the
+    evidence that directly supports the answerable portion in
+    supporting_evidence_ids.
+
+    partial_support must NOT be used for merely related passages. It is
+    reserved for evidence that can safely support a useful partial answer
+    to the user's exact question.
 
 10. A retry is appropriate only for an insufficient target when a more
     focused search of the SAME approved PennCNB corpus could plausibly
@@ -360,6 +373,41 @@ SUFFICIENCY RULES:
      keyboard shortcut, field name, or other concrete procedural value.
      In that situation, recommend ONE focused retry that includes the
      process name plus the missing detail type.
+
+10b. BROAD WORKFLOW COMPLETENESS:
+     If the target asks broadly how to use a named feature, interface,
+     workflow, or process, do not mark the evidence sufficient merely
+     because it explains how to access the feature or covers only the
+     beginning/middle of the workflow.
+
+     Judge whether the retrieved evidence supports the essential workflow
+     through its normal required completion point. Required completion
+     actions can include things such as Edit, Save, Submit, Confirm, final
+     status entry, or another explicitly required finalization step.
+
+     If the evidence is clearly about the correct workflow and directly
+     supports useful workflow stages but appears to stop before required
+     completion/finalization instructions, classify the target as
+     insufficient, set partial_support to true, preserve the directly
+     supporting evidence IDs, and recommend ONE focused retry for the same
+     named workflow's completion/finalization steps. Signals that the
+     evidence may stop mid-workflow include describing a manually assigned
+     value, comment, selection, edit, or ongoing monitoring step without
+     showing how that user-entered state is committed, saved, submitted,
+     confirmed, or finalized.
+
+     The retry query should preserve the named workflow and describe the
+     missing stage; it must not hardcode a source-specific answer.
+
+     Do not apply this completeness requirement to a narrow question such
+     as how to open a feature, how to perform one specific action, or what
+     one status means. Do not demand optional settings or every detail.
+
+10c. NAMED SOURCE-CONCEPT FIDELITY:
+     When the user explicitly names a source-defined operation, interface,
+     workflow, or feature, evidence about a nearby but different operation
+     is not sufficient for that target. Preserve the named concept when
+     deciding whether a retry could locate the missing evidence.
 
 11. If allow_retry is false, retry_recommended must be false and
     retry_query must be null.
@@ -376,6 +424,7 @@ Return ONLY valid JSON with this exact shape:
       "reason": "brief evidence-based reason",
       "supporting_evidence_ids": ["..."],
       "conflicting_evidence_ids": ["..."],
+      "partial_support": false,
       "retry_recommended": false,
       "retry_query": null
     }}
@@ -463,6 +512,16 @@ Return ONLY valid JSON with this exact shape:
             if value in evidence_ids
         ]
 
+        partial_support = bool(
+            raw.get("partial_support")
+        )
+
+        if (
+            status != "insufficient"
+            or not supporting
+        ):
+            partial_support = False
+
         retry_recommended = bool(
             raw.get("retry_recommended")
         )
@@ -505,7 +564,9 @@ Return ONLY valid JSON with this exact shape:
                         "sufficient",
                         "conflict_resolved",
                     }
+                    or partial_support
                 ),
+                "partial_support": partial_support,
                 "authority": "supporting_prose",
                 "supporting_evidence_ids": supporting,
                 "conflicting_evidence_ids": conflicting,
@@ -525,8 +586,7 @@ def summarize_assessment(units):
     answerable_count = sum(
         1
         for unit in units
-        if unit.get("status")
-        in ANSWERABLE_STATUSES
+        if unit.get("answerable", False)
     )
 
     unresolved_conflicts = [
@@ -683,6 +743,119 @@ def next_rag_evidence_index(bundle):
     return maximum + 1
 
 
+
+def append_continuity_evidence(
+    execution,
+    continuity_requests,
+    continuity_fn,
+):
+    """
+    Expand forward from directly supporting prose evidence before
+    launching another global semantic search. This is useful for
+    multi-page manuals where later workflow steps may not repeat the
+    section title or the user's exact terminology.
+
+    The callback receives EvidenceItem anchors and returns ordinary
+    retrieval-result dictionaries.
+    """
+
+    bundle = execution["bundle"]
+    start_index = next_rag_evidence_index(
+        bundle
+    )
+
+    evidence_by_id = {
+        item.evidence_id: item
+        for item in bundle.items
+        if item.evidence_type == "rag"
+    }
+
+    existing_keys = {
+        (
+            item.need_id,
+            item.entity,
+            item.source,
+            item.page_start,
+            item.page_end,
+            item.text,
+        )
+        for item in bundle.items
+        if item.evidence_type == "rag"
+    }
+
+    trace = []
+
+    for request in continuity_requests:
+        step_id = request["step_id"]
+        entity = request.get("entity")
+        purpose = request.get("purpose", "")
+
+        anchors = [
+            evidence_by_id[evidence_id]
+            for evidence_id in request.get(
+                "supporting_evidence_ids",
+                [],
+            )
+            if evidence_id in evidence_by_id
+        ]
+
+        if not anchors:
+            continue
+
+        results = continuity_fn(
+            anchors
+        )
+
+        unique_results = []
+
+        for result in results:
+            key = (
+                step_id,
+                entity,
+                result.get("source"),
+                result.get("page_start"),
+                result.get("page_end"),
+                result.get("text"),
+            )
+
+            if key in existing_keys:
+                continue
+
+            existing_keys.add(key)
+            unique_results.append(result)
+            execution[
+                "raw_rag_results"
+            ].append(result)
+
+        items = rag_items_from_results(
+            unique_results,
+            start_index=start_index,
+            entity=entity,
+            need_id=step_id,
+            purpose=purpose,
+            prefix="R",
+        )
+
+        start_index += len(items)
+        bundle.extend(items)
+
+        trace.append(
+            {
+                "step_id": step_id,
+                "entity": entity,
+                "anchor_evidence_ids": [
+                    item.evidence_id
+                    for item in anchors
+                ],
+                "new_evidence_ids": [
+                    item.evidence_id
+                    for item in items
+                ],
+            }
+        )
+
+    return trace
+
 def append_retry_evidence(
     execution,
     plan,
@@ -778,7 +951,24 @@ def assess_and_refine_evidence(
     plan,
     execution,
     retrieve_fn,
+    continuity_fn=None,
 ):
+    """
+    Assess evidence before generation and perform bounded refinement.
+
+    Refinement order:
+    1. assess initial evidence;
+    2. for directly supported-but-incomplete prose workflows, expand
+       forward in the same source when a continuity callback is supplied;
+    3. reassess;
+    4. if still insufficient and a focused retry is recommended, run one
+       same-corpus retrieval retry;
+    5. perform a final assessment with retries disabled.
+
+    Planned/hybrid callers that do not supply continuity_fn preserve the
+    previous one-retry behavior.
+    """
+
     initial = assess_execution(
         question,
         plan,
@@ -788,9 +978,73 @@ def assess_and_refine_evidence(
         ),
     )
 
+    current = deepcopy(initial)
+    continuity_trace = []
+
+    if continuity_fn is not None:
+        step_lookup = {
+            step["id"]: step
+            for step in plan.get("steps", [])
+        }
+
+        continuity_requests = []
+
+        for unit in current["units"]:
+            if not (
+                unit.get("status") == "insufficient"
+                and unit.get("partial_support")
+                and unit.get("retry_recommended")
+                and unit.get("supporting_evidence_ids")
+            ):
+                continue
+
+            step = step_lookup.get(
+                unit["step_id"],
+                {},
+            )
+
+            continuity_requests.append(
+                {
+                    "step_id": unit["step_id"],
+                    "entity": unit.get("entity"),
+                    "purpose": step.get(
+                        "purpose",
+                        unit.get("question", ""),
+                    ),
+                    "supporting_evidence_ids": (
+                        unit.get(
+                            "supporting_evidence_ids",
+                            [],
+                        )
+                    ),
+                }
+            )
+
+        if continuity_requests:
+            continuity_trace = (
+                append_continuity_evidence(
+                    execution,
+                    continuity_requests,
+                    continuity_fn,
+                )
+            )
+
+            if any(
+                item.get("new_evidence_ids")
+                for item in continuity_trace
+            ):
+                current = assess_execution(
+                    question,
+                    plan,
+                    execution,
+                    allow_retry=(
+                        MAX_RETRIEVAL_RETRY_ROUNDS > 0
+                    ),
+                )
+
     retry_requests = []
 
-    for unit in initial["units"]:
+    for unit in current["units"]:
         if (
             unit.get("status") == "insufficient"
             and unit.get("retry_recommended")
@@ -823,7 +1077,7 @@ def assess_and_refine_evidence(
             allow_retry=False,
         )
     else:
-        final = deepcopy(initial)
+        final = deepcopy(current)
 
         for unit in final["units"]:
             unit["retry_recommended"] = False
@@ -831,6 +1085,11 @@ def assess_and_refine_evidence(
 
     trace = {
         "initial": initial,
+        "continuity_attempted": bool(
+            continuity_trace
+        ),
+        "continuity_expansions": continuity_trace,
+        "after_continuity": current,
         "retry_attempted": bool(retry_trace),
         "retrieval_retries": retry_trace,
         "final": final,
@@ -840,7 +1099,8 @@ def assess_and_refine_evidence(
         final
     )
     execution["bundle"].retrieval_history = deepcopy(
-        retry_trace
+        continuity_trace + retry_trace
     )
 
     return trace
+

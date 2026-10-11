@@ -27,6 +27,15 @@ from planned_answer import (
     answer_planned_question,
 )
 
+from evidence import (
+    EvidenceBundle,
+    rag_items_from_results,
+)
+
+from evidence_assessor import (
+    assess_and_refine_evidence,
+)
+
 from hybrid_answer import (
     answer_hybrid_question,
 )
@@ -44,6 +53,13 @@ from session_state import (
 RETRIEVAL_TOP_K = 10
 RERANK_TOP_K = 4
 NEIGHBOR_WINDOW = 2
+
+# When a broad workflow is directly supported but appears to stop
+# mid-procedure, inspect a small forward slice of the same source before
+# launching another semantic search. This helps recover later manual steps
+# that may not repeat the workflow name or the user's exact wording.
+CONTINUITY_FORWARD_CHUNKS = 6
+CONTINUITY_MAX_RESULTS = 12
 
 CHAT_MODEL = "gpt-6-luna"
 
@@ -467,6 +483,40 @@ RANKING RULES:
     local laptop should be ranked as conditional evidence, not as a
     universal statement about all PennCNB administration.
 
+13. NAMED SOURCE-CONCEPT FIDELITY:
+
+    If the user's wording explicitly names a distinctive operation,
+    feature, command, interface, workflow, or section term that also
+    appears in the source, treat that exact named concept as an intent
+    anchor. Prefer passages that define or give instructions for that
+    same named concept.
+
+    Do not replace it with a nearby or related operation merely because
+    the related operation seems more likely to match the user's broader
+    goal. A related operation may be useful as clarification, but it must
+    not outrank the passage that directly defines or instructs the exact
+    named concept the user used.
+
+14. BROAD WORKFLOW COVERAGE:
+
+    If the user asks generally how to use an interface, feature, workflow,
+    or process, prefer a complementary set of passages covering distinct
+    essential stages of that workflow rather than several passages that
+    all describe only the beginning.
+
+    Relevant stages may include:
+    - how to access or start the workflow
+    - the main action(s)
+    - required user-entered information
+    - required Edit / Save / Submit / Confirm actions
+    - required completion or finalization steps
+
+    Do not prioritize unrelated downstream procedures merely to increase
+    coverage. Distinguish broad workflow questions from narrow procedural
+    questions. For example, "How do I use X?" may require the essential
+    workflow, while "How do I open X?" should prioritize only access
+    instructions.
+
 Return ONLY the candidate numbers, ordered from most relevant
 to least relevant.
 
@@ -522,6 +572,158 @@ Example:
         results[index]
         for index in ranked_indices[:top_k]
     ]
+
+
+_CONTINUITY_CORPUS = None
+_CONTINUITY_POSITIONS = None
+
+
+def _load_continuity_corpus():
+    """
+    Lazily load the already-generated chunk store so bounded workflow
+    refinement can follow the physical document sequence. This does not
+    alter ingestion or embeddings.
+    """
+
+    global _CONTINUITY_CORPUS
+    global _CONTINUITY_POSITIONS
+
+    if (
+        _CONTINUITY_CORPUS is not None
+        and _CONTINUITY_POSITIONS is not None
+    ):
+        return (
+            _CONTINUITY_CORPUS,
+            _CONTINUITY_POSITIONS,
+        )
+
+    try:
+        import json
+
+        with open(
+            "processed_chunks.json",
+            "r",
+            encoding="utf-8",
+        ) as file_handle:
+            corpus = json.load(
+                file_handle
+            )
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+    ):
+        corpus = []
+
+    positions = {}
+
+    for index, chunk in enumerate(
+        corpus
+    ):
+        key = (
+            chunk.get("source"),
+            chunk.get("page_start"),
+            chunk.get("page_end"),
+            chunk.get("text"),
+        )
+        positions.setdefault(
+            key,
+            [],
+        ).append(index)
+
+    _CONTINUITY_CORPUS = corpus
+    _CONTINUITY_POSITIONS = positions
+
+    return corpus, positions
+
+
+def expand_forward_continuity(
+    anchor_items,
+    forward_chunks=CONTINUITY_FORWARD_CHUNKS,
+    max_results=CONTINUITY_MAX_RESULTS,
+):
+    """
+    Return a bounded set of chunks that physically follow directly
+    supporting evidence in the same source document.
+
+    This is intentionally not another semantic search. The goal is to
+    preserve document continuity for multi-page procedures whose later
+    steps may omit the section name or other query terms.
+    """
+
+    corpus, positions = (
+        _load_continuity_corpus()
+    )
+
+    if not corpus:
+        return []
+
+    results = []
+    seen = set()
+
+    for anchor in anchor_items:
+        key = (
+            anchor.source,
+            anchor.page_start,
+            anchor.page_end,
+            anchor.text,
+        )
+
+        anchor_positions = (
+            positions.get(key, [])
+        )
+
+        for anchor_index in anchor_positions:
+            source = anchor.source
+
+            for offset in range(
+                1,
+                forward_chunks + 1,
+            ):
+                candidate_index = (
+                    anchor_index + offset
+                )
+
+                if candidate_index >= len(
+                    corpus
+                ):
+                    break
+
+                candidate = corpus[
+                    candidate_index
+                ]
+
+                if candidate.get(
+                    "source"
+                ) != source:
+                    break
+
+                candidate_key = (
+                    candidate.get("source"),
+                    candidate.get("page_start"),
+                    candidate.get("page_end"),
+                    candidate.get("chunk"),
+                    candidate.get("text"),
+                )
+
+                if candidate_key in seen:
+                    continue
+
+                seen.add(candidate_key)
+
+                result = dict(
+                    candidate
+                )
+                result["similarity"] = None
+                result[
+                    "retrieval_sources"
+                ] = ["continuity"]
+                results.append(result)
+
+                if len(results) >= max_results:
+                    return results
+
+    return results
 
 
 def retrieve_evidence(question):
@@ -761,7 +963,51 @@ Rules:
     supported navigation path. Do not label the main site itself as the
     direct destination link.
 
-27. Answer directly and concisely.
+27. NAMED SOURCE-CONCEPT / OPERATION FIDELITY:
+
+    If the user's wording explicitly names a distinctive operation,
+    feature, command, interface, workflow, or section term that is also
+    explicitly present in the retrieved PennCNB sources, preserve that
+    named concept as the primary intent.
+
+    If the source defines that named concept or gives steps for it, answer
+    that definition/procedure directly. Do not silently substitute a
+    neighboring concept just because it appears to better match the
+    user's presumed broader goal.
+
+    If the user's wording mixes the named operation with an inaccurate
+    object or goal, clarify the terminology briefly while still answering
+    the named operation. A related operation may be mentioned afterward
+    when it prevents confusion and is directly supported.
+
+    General pattern:
+      exact named source concept -> answer that concept first -> then
+      distinguish related concepts if useful.
+
+28. WORKFLOW COMPLETENESS:
+
+    When the user asks broadly how to use a named interface, feature,
+    workflow, or process, provide the essential directly supported
+    sequence needed to carry out that workflow from entry through its
+    normal required completion point.
+
+    Include required actions such as Edit, Save, Submit, Confirm, assigning
+    a final status, or another explicit completion step when the source
+    presents them as part of the same workflow.
+
+    Do not stop merely because the answer has already described how to
+    access or begin the workflow.
+
+    Distinguish broad workflow questions from narrow procedural questions:
+    - "How do I use X?" -> cover the essential workflow.
+    - "How do I open X?" -> answer how to open it.
+    - "How do I assign a status?" -> answer that specific operation.
+
+    Do not reproduce every optional setting, example, or adjacent
+    instruction. Include only essential steps belonging to the same
+    workflow.
+
+29. Answer directly and concisely.
 """
 
 
@@ -1087,10 +1333,46 @@ VERIFICATION RULES:
     but it must not describe the main-site URL as the direct destination
     link.
 
-12. A concise answer does not need to repeat every irrelevant detail.
+12. NAMED SOURCE-CONCEPT / OPERATION FIDELITY:
+    If the user explicitly names a distinctive source-defined operation,
+    feature, command, interface, workflow, or section term, verify that
+    the draft answers that same concept when the retrieved evidence
+    defines it or provides its procedure.
+
+    Do not PASS a draft that replaces the named concept with a different
+    nearby operation based on a guess about what the user probably meant.
+    It is acceptable to clarify a terminology mismatch and then mention a
+    related operation, but the named source concept must be answered first.
+
+13. WORKFLOW ENDPOINT COMPLETENESS:
+    If the user asks broadly how to use a feature, interface, workflow,
+    or process, explicitly scan ALL retrieved evidence for essential
+    stages needed to carry out that workflow through its normal required
+    completion point.
+
+    Do not PASS a draft that explains only how to access, begin, monitor,
+    or navigate the workflow when the retrieved evidence also contains a
+    required later action needed to complete it, such as Edit, Save,
+    Submit, Confirm, assigning a final status, or another explicit
+    completion/finalization step.
+
+    If the refined evidence contains a later required completion action
+    that the draft omits, return REVISE and name the missing stage in the
+    feedback so the bounded repair can add it.
+
+    Distinguish broad workflow questions from narrow procedural questions.
+    For example:
+    - "How do I use X?" may require the essential workflow.
+    - "How do I open X?" should only require access instructions.
+    - "How do I assign a status?" should only require that specific action.
+
+    Do not require optional settings, examples, or every detail in the
+    source. Require only essential actions that belong to the same workflow.
+
+14. A concise answer does not need to repeat every irrelevant detail.
     Do not demand unnecessary completeness.
 
-13. If the draft is already the standard refusal, mark PASS unless the
+15. If the draft is already the standard refusal, mark PASS unless the
     retrieved sources actually contain a direct answer to the user's
     exact question.
 
@@ -1270,6 +1552,262 @@ def generate_verified_answer(
     )
 
 
+def answer_conversation_meta(
+    question,
+    session_state,
+):
+    """
+    Answer a question about what the immediately preceding turn was
+    discussing. Conversation history is the only evidence here; this
+    route must not introduce new PennCNB facts.
+    """
+
+    if (
+        session_state is None
+        or not session_state.has_history()
+    ):
+        return (
+            "I don't have an earlier answer "
+            "to compare that with."
+        )
+
+    previous_turns = (
+        session_state.recent_turns(
+            limit=1
+        )
+    )
+
+    if not previous_turns:
+        return (
+            "I don't have an earlier answer "
+            "to compare that with."
+        )
+
+    previous_turn = previous_turns[0]
+
+    prompt = f"""
+You answer questions about the immediately preceding conversation
+turn for the PennCNB Knowledge Assistant.
+
+Do NOT answer from PennCNB documentation or outside knowledge.
+Your only evidence is the previous completed conversation turn below.
+
+PREVIOUS USER QUESTION:
+{previous_turn.user_question}
+
+PREVIOUS RESOLVED QUESTION:
+{previous_turn.resolved_question}
+
+PREVIOUS ASSISTANT ANSWER:
+{previous_turn.assistant_answer}
+
+PREVIOUS ROUTE:
+{previous_turn.route}
+
+CURRENT USER QUESTION:
+{question}
+
+RULES:
+
+1. Determine what the immediately previous assistant answer was actually
+   discussing.
+
+2. If the user asks whether the previous answer was about a named subject,
+   answer yes or no based on the previous turn itself.
+
+3. Do not assume that an older conversation topic remained active if the
+   immediately previous turn clearly moved to another topic.
+
+4. If the previous answer was about a different named feature, interface,
+   workflow, or subject, briefly identify that subject.
+
+5. Do not introduce new PennCNB facts, procedures, or source claims.
+
+6. Answer directly and concisely.
+"""
+
+    response = client.responses.create(
+        model=CHAT_MODEL,
+        input=prompt,
+    )
+
+    return (
+        response.output_text.strip()
+    )
+
+
+def build_simple_rag_plan(question):
+    """
+    Represent an ordinary single-turn RAG question as one explicit
+    evidence need so it can use the same pre-generation sufficiency
+    and bounded-retrieval-refinement layer as planned questions.
+
+    This is intentionally generic: it does not encode PennCNB section
+    names or phrase-specific workflow rules.
+    """
+
+    return {
+        "use_plan": True,
+        "primary_result_step_id": None,
+        "steps": [
+            {
+                "id": "R1",
+                "type": "rag",
+                "purpose": question,
+                "use_conversation_scope": False,
+                "rag_request": {
+                    "target_mode": "global",
+                    "source_step_id": None,
+                    "test_names": [],
+                    "question_template": question,
+                },
+            }
+        ],
+    }
+
+
+def answer_simple_rag_with_evidence_pipeline(question):
+    """
+    Run an ordinary RAG question through the evidence-sufficiency
+    layer before generation. If the initial evidence is incomplete but
+    a focused same-corpus search is likely to help, the assessor may
+    request one bounded retry. The final answer is then generated and
+    grounded against the refined evidence set.
+    """
+
+    initial_results = retrieve_evidence(
+        question
+    )
+
+    plan = build_simple_rag_plan(
+        question
+    )
+
+    bundle = EvidenceBundle(
+        question=question,
+    )
+
+    bundle.extend(
+        rag_items_from_results(
+            initial_results,
+            start_index=1,
+            entity=None,
+            need_id="R1",
+            purpose=question,
+            prefix="R",
+        )
+    )
+
+    bundle.step_summaries.append(
+        {
+            "step_id": "R1",
+            "step_type": "rag",
+            "purpose": question,
+            "target_mode": "global",
+            "target_entities": [],
+            "questions": [question],
+        }
+    )
+
+    execution = {
+        "bundle": bundle,
+        "structured_results": {},
+        "raw_rag_results": list(
+            initial_results
+        ),
+        "rag_targets_by_step": {
+            "R1": [
+                {
+                    "entity": None,
+                    "question": question,
+                }
+            ]
+        },
+        "primary_result_test_names": [],
+    }
+
+    assessment_trace = (
+        assess_and_refine_evidence(
+            question,
+            plan,
+            execution,
+            retrieve_evidence,
+            continuity_fn=(
+                expand_forward_continuity
+            ),
+        )
+    )
+
+    final_assessment = (
+        assessment_trace["final"]
+    )
+
+    answerable_units = [
+        unit
+        for unit in final_assessment.get(
+            "units",
+            [],
+        )
+        if unit.get(
+            "answerable",
+            False,
+        )
+    ]
+
+    refined_results = execution[
+        "raw_rag_results"
+    ]
+
+    if not answerable_units:
+        verification_trace = {
+            "initial_answer": None,
+            "checks": [],
+            "repair_attempted": False,
+            "final_decision": (
+                "REFUSE_PRE_GENERATION_INSUFFICIENT"
+            ),
+            "evidence_assessment": (
+                assessment_trace
+            ),
+        }
+
+        return {
+            "answer": REFUSAL_TEXT,
+            "evidence": refined_results,
+            "evidence_assessment": (
+                assessment_trace
+            ),
+            "answer_verification": (
+                verification_trace
+            ),
+            "simple_rag_plan": plan,
+        }
+
+    (
+        answer,
+        verification_trace,
+    ) = generate_verified_answer(
+        question,
+        refined_results,
+    )
+
+    verification_trace[
+        "evidence_assessment"
+    ] = assessment_trace
+
+    return {
+        "answer": answer,
+        "evidence": refined_results,
+        "evidence_assessment": (
+            assessment_trace
+        ),
+        "answer_verification": (
+            verification_trace
+        ),
+        "simple_rag_plan": plan,
+    }
+
+
 def process_question(
     question,
     session_state=None,
@@ -1286,6 +1824,7 @@ def process_question(
         "can_resolve": True,
         "resolved_question": question,
         "scope_test_names": [],
+        "conversation_meta": False,
     }
 
     if session_state is not None:
@@ -1303,6 +1842,7 @@ def process_question(
                 "can_resolve": False,
                 "resolved_question": question,
                 "scope_test_names": [],
+                "conversation_meta": False,
             }
 
     if not resolution[
@@ -1334,6 +1874,49 @@ def process_question(
         "scope_test_names"
     ]
 
+    if resolution.get(
+        "conversation_meta",
+        False,
+    ):
+        answer = answer_conversation_meta(
+            question,
+            session_state,
+        )
+
+        route = "conversation_context"
+        result_test_names = []
+
+        if session_state is not None:
+            session_state.add_turn(
+                user_question=question,
+                resolved_question=(
+                    resolved_question
+                ),
+                assistant_answer=answer,
+                route=route,
+                result_test_names=[],
+            )
+
+        return {
+            "answer": answer,
+            "route": route,
+            "resolved_question": (
+                resolved_question
+            ),
+            "scope_test_names": [],
+            "result_test_names": [],
+            "context_resolution": (
+                resolution
+            ),
+            "catalog_attempt": None,
+            "planner_plan": None,
+            "planned_result": None,
+            "evidence": [],
+            "answer_verification": None,
+            "hybrid_plan": None,
+            "hybrid_result": None,
+        }
+
     planner_plan = route_multi_need_question(
         resolved_question,
         scope_test_names=(
@@ -1344,7 +1927,9 @@ def process_question(
     planned_result = None
     catalog_attempt = None
     evidence = []
+    evidence_assessment = None
     answer_verification = None
+    simple_rag_plan = None
     hybrid_plan = None
     hybrid_result = None
 
@@ -1374,6 +1959,9 @@ def process_question(
         answer_verification = planned_result[
             "answer_verification"
         ]
+        evidence_assessment = planned_result.get(
+            "evidence_assessment"
+        )
         result_test_names = list(
             planned_result[
                 "primary_result_test_names"
@@ -1459,6 +2047,11 @@ def process_question(
                         "answer_verification"
                     ]
                 )
+                evidence_assessment = (
+                    hybrid_result.get(
+                        "evidence_assessment"
+                    )
+                )
                 result_test_names = list(
                     hybrid_result[
                         "selected_test_names"
@@ -1466,10 +2059,6 @@ def process_question(
                 )
 
             else:
-                evidence = retrieve_evidence(
-                    resolved_question
-                )
-
                 require_explicit = (
                     catalog_attempt[
                         "use_catalog"
@@ -1480,6 +2069,14 @@ def process_question(
                 )
 
                 if require_explicit:
+                    # Keep the existing strict entity-value fallback for
+                    # structured fields whose authoritative value is missing.
+                    # This path intentionally remains separate from ordinary
+                    # prose RAG so prose cannot overwrite structured authority.
+                    evidence = retrieve_evidence(
+                        resolved_question
+                    )
+
                     explicit_support = (
                         evidence_explicitly_supports_answer(
                             resolved_question,
@@ -1509,12 +2106,37 @@ def process_question(
                     route = "structured_to_rag"
 
                 else:
-                    (
-                        answer,
-                        answer_verification,
-                    ) = generate_verified_answer(
-                        resolved_question,
-                        evidence,
+                    # Ordinary one-step prose RAG now uses the same
+                    # pre-generation evidence-sufficiency and one-retry
+                    # refinement layer as planned questions. This closes the
+                    # architecture gap where relevant but incomplete evidence
+                    # could previously go straight to generation.
+                    simple_rag_result = (
+                        answer_simple_rag_with_evidence_pipeline(
+                            resolved_question
+                        )
+                    )
+
+                    answer = simple_rag_result[
+                        "answer"
+                    ]
+                    evidence = simple_rag_result[
+                        "evidence"
+                    ]
+                    evidence_assessment = (
+                        simple_rag_result[
+                            "evidence_assessment"
+                        ]
+                    )
+                    answer_verification = (
+                        simple_rag_result[
+                            "answer_verification"
+                        ]
+                    )
+                    simple_rag_plan = (
+                        simple_rag_result[
+                            "simple_rag_plan"
+                        ]
                     )
 
                     route = "rag"
@@ -1570,7 +2192,11 @@ def process_question(
         ),
         "planner_plan": planner_plan,
         "planned_result": planned_result,
+        "simple_rag_plan": simple_rag_plan,
         "evidence": evidence,
+        "evidence_assessment": (
+            evidence_assessment
+        ),
         "answer_verification": (
             answer_verification
         ),

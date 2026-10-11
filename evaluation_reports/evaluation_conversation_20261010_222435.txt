@@ -1,0 +1,502 @@
+PENNCNB KNOWLEDGE ASSISTANT - CONVERSATION EVALUATION
+
+Run started: 2026-10-10 22:24:35
+
+================================================================================
+SUMMARY
+================================================================================
+
+Scenarios passed: 13/15
+Turns passed: 28/30
+Scenario accuracy: 86.7%
+Turn accuracy: 93.3%
+
+================================================================================
+FAILED SCENARIOS
+================================================================================
+
+--------------------------------------------------------------------------------
+C13 - Broad ProctTrack workflow reaches required completion steps
+
+Turn 2 - FAIL
+Question:
+Can you give me more information regarding how to use it?
+
+Resolved question:
+Can you give me more information regarding how to use ProctTrack?
+
+Scope:
+[]
+
+Route:
+rag
+
+Answer:
+I could not find enough information to answer that
+question in the available PennCNB resources.
+
+Evidence refinement: initial=insufficient; retry_attempted=True; retries=1; final=insufficient
+
+Failure reason(s):
+- Missing required answer content: [['ProctTrack'], ['Assessments', 'New Assessment'], ['Search'], ['Datasetid', 'Dataset ID'], ['status code', 'Status Code'], ['Edit'], ['Save'], ['overall session', 'session status', 'status and comment']]
+
+--------------------------------------------------------------------------------
+C14 - Explicit topic shift overrides an older conversation subject
+
+Turn 2 - FAIL
+Question:
+Can you give me more details about it?
+
+Resolved question:
+Can you give me more details about ProctTrack?
+
+Scope:
+[]
+
+Route:
+rag
+
+Answer:
+I could not find enough information to answer that
+question in the available PennCNB resources.
+
+Evidence refinement: initial=insufficient; retry_attempted=True; retries=1; final=insufficient
+
+Failure reason(s):
+- Missing required answer content: [['ProctTrack']]
+
+
+================================================================================
+DETAILED RESULTS
+================================================================================
+
+--------------------------------------------------------------------------------
+C01 - PASS
+Filter previous duration result by domain
+
+Turn 1 - PASS
+Runtime: 3.39 seconds
+Question:
+Which tests take more than 5 minutes?
+Resolved question:
+Which tests take more than 5 minutes?
+Scope: []
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test', 'Effort Discounting Test']
+Route: structured
+Answer:
+The matching tests with listed durations greater than 5 minutes are: Abstraction Inhibition and Memory Test (10 minutes), Penn N-Back Test (10 minutes), and Effort Discounting Test (6 minutes). (Explore_Tests_Content.pdf, pp. 1-2)
+
+Turn 2 - PASS
+Runtime: 6.35 seconds
+Question:
+Which of those are Executive Function?
+Resolved question:
+Which of the referenced tests are in the Executive Function domain?
+Scope: ['Abstraction Inhibition and Memory Test', 'Effort Discounting Test', 'Penn N-Back Test']
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+Route: structured
+Answer:
+Among the referenced tests, the tests in the Executive Function domain are: Abstraction Inhibition and Memory Test and Penn N-Back Test. (Explore_Tests_Content.pdf, p. 1)
+
+--------------------------------------------------------------------------------
+C02 - PASS
+Filter previous short tests by domain
+
+Turn 1 - PASS
+Runtime: 3.68 seconds
+Question:
+Which tests take less than 3 minutes?
+Resolved question:
+Which tests take less than 3 minutes?
+Scope: []
+Result test names: ['Digit Symbol Recall Test', 'Motor Praxis Test', 'Finger Tapping Test']
+Route: structured
+Answer:
+The matching tests with listed durations less than 3 minutes are: Digit Symbol Recall Test (1.5 minutes), Motor Praxis Test (2 minutes), and Finger Tapping Test (2.5 minutes). (Explore_Tests_Content.pdf, pp. 1-3)
+
+Turn 2 - PASS
+Runtime: 5.48 seconds
+Question:
+Which of those are Sensorimotor Speed?
+Resolved question:
+Which of the referenced tests are in the Sensorimotor Speed domain?
+Scope: ['Digit Symbol Recall Test', 'Finger Tapping Test', 'Motor Praxis Test']
+Result test names: ['Motor Praxis Test', 'Finger Tapping Test']
+Route: structured
+Answer:
+Among the referenced tests, the tests in the Sensorimotor Speed domain are: Motor Praxis Test and Finger Tapping Test. (Explore_Tests_Content.pdf, pp. 2-3)
+
+--------------------------------------------------------------------------------
+C03 - PASS
+Retrieve metadata for previous result set
+
+Turn 1 - PASS
+Runtime: 2.98 seconds
+Question:
+Which tests are in the Social Cognition domain?
+Resolved question:
+Which tests are in the Social Cognition domain?
+Scope: []
+Result test names: ['Penn Emotion Recognition Test', 'Penn Emotion Differentiation Test', 'Penn Age Differentiation Test']
+Route: structured
+Answer:
+The matching tests in the Social Cognition domain are: Penn Emotion Recognition Test, Penn Emotion Differentiation Test, and Penn Age Differentiation Test. (Explore_Tests_Content.pdf, p. 2)
+
+Turn 2 - PASS
+Runtime: 5.35 seconds
+Question:
+How long are they?
+Resolved question:
+How long are the Penn Emotion Recognition Test, Penn Emotion Differentiation Test, and Penn Age Differentiation Test?
+Scope: ['Penn Emotion Recognition Test', 'Penn Emotion Differentiation Test', 'Penn Age Differentiation Test']
+Result test names: ['Penn Emotion Recognition Test', 'Penn Emotion Differentiation Test', 'Penn Age Differentiation Test']
+Route: structured
+Answer:
+For the referenced tests: Penn Emotion Recognition Test (4 minutes), Penn Emotion Differentiation Test (3 minutes), and Penn Age Differentiation Test (3 minutes). (Explore_Tests_Content.pdf, p. 2)
+
+--------------------------------------------------------------------------------
+C04 - PASS
+Singular pronoun from structured to RAG
+
+Turn 1 - PASS
+Runtime: 3.39 seconds
+Question:
+How long is the Penn N-Back Test?
+Resolved question:
+How long is the Penn N-Back Test?
+Scope: []
+Result test names: ['Penn N-Back Test']
+Route: structured
+Answer:
+Penn N-Back Test is listed as 10 minutes. (Explore_Tests_Content.pdf, p. 1)
+
+Turn 2 - PASS
+Runtime: 16.90 seconds
+Question:
+What does it measure?
+Resolved question:
+What does the Penn N-Back Test measure?
+Scope: ['Penn N-Back Test']
+Result test names: ['Penn N-Back Test']
+Route: rag
+Answer:
+The Penn N-Back Test measures working memory. 【Explore_Tests_Content.pdf, pp. 5–6】
+Evidence refinement: initial=sufficient; retry_attempted=False; retries=0; final=sufficient
+
+--------------------------------------------------------------------------------
+C05 - PASS
+Filter missing-duration result set
+
+Turn 1 - PASS
+Runtime: 2.83 seconds
+Question:
+Which tests have no duration listed?
+Resolved question:
+Which tests have no duration listed?
+Scope: []
+Result test names: ['Digit-Symbol Substitution Test', 'Psychomotor Vigilance Test', 'Penn Trailmaking Test B', 'Stroop Test', 'Penn List Learning Test', 'Penn Conditional Exclusion Test', 'Penn Reading Assessment', 'Automatic Balloon Analogue Risk Test', 'Penn Trailmaking Test A']
+Route: structured
+Answer:
+The matching tests without a listed duration are: Digit-Symbol Substitution Test, Psychomotor Vigilance Test, Penn Trailmaking Test B, Stroop Test, Penn List Learning Test, Penn Conditional Exclusion Test, Penn Reading Assessment, Automatic Balloon Analogue Risk Test, and Penn Trailmaking Test A. (Explore_Tests_Content.pdf, pp. 1-3)
+
+Turn 2 - PASS
+Runtime: 7.68 seconds
+Question:
+Which of those are Executive Function?
+Resolved question:
+Which of the referenced tests are in the Executive Function domain?
+Scope: ['Automatic Balloon Analogue Risk Test', 'Digit-Symbol Substitution Test', 'Penn Conditional Exclusion Test', 'Penn List Learning Test', 'Penn Reading Assessment', 'Penn Trailmaking Test A', 'Penn Trailmaking Test B', 'Psychomotor Vigilance Test', 'Stroop Test']
+Result test names: ['Digit-Symbol Substitution Test', 'Psychomotor Vigilance Test', 'Penn Trailmaking Test B', 'Stroop Test']
+Route: structured
+Answer:
+Among the referenced tests, the tests in the Executive Function domain are: Digit-Symbol Substitution Test, Psychomotor Vigilance Test, Penn Trailmaking Test B, and Stroop Test. (Explore_Tests_Content.pdf, p. 1)
+
+--------------------------------------------------------------------------------
+C06 - PASS
+Sort within previous result set
+
+Turn 1 - PASS
+Runtime: 3.17 seconds
+Question:
+Which tests take more than 5 minutes?
+Resolved question:
+Which tests take more than 5 minutes?
+Scope: []
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test', 'Effort Discounting Test']
+Route: structured
+Answer:
+The matching tests with listed durations greater than 5 minutes are: Abstraction Inhibition and Memory Test, Penn N-Back Test, and Effort Discounting Test. (Explore_Tests_Content.pdf, pp. 1-2)
+
+Turn 2 - PASS
+Runtime: 6.70 seconds
+Question:
+Which one is shortest?
+Resolved question:
+Which of the referenced tests has the shortest duration?
+Scope: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test', 'Effort Discounting Test']
+Result test names: ['Effort Discounting Test']
+Route: structured
+Answer:
+Effort Discounting Test is listed as 6 minutes. (Explore_Tests_Content.pdf, p. 2)
+
+--------------------------------------------------------------------------------
+C07 - PASS
+Count within previous result set
+
+Turn 1 - PASS
+Runtime: 4.20 seconds
+Question:
+Which tests take at least 5 minutes?
+Resolved question:
+Which tests take at least 5 minutes?
+Scope: []
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn Continuous Performance Test', 'Go/No-Go Test', 'Penn N-Back Test', 'Penn Matrix Analysis Test', 'Penn Line Orientation Test', 'Effort Discounting Test']
+Route: structured
+Answer:
+The matching tests with listed durations of at least 5 minutes are: Abstraction Inhibition and Memory Test, Penn Continuous Performance Test, Go/No-Go Test, Penn N-Back Test, Penn Matrix Analysis Test, Penn Line Orientation Test, and Effort Discounting Test. (Explore_Tests_Content.pdf, pp. 1-2)
+
+Turn 2 - PASS
+Runtime: 7.06 seconds
+Question:
+How many of those are Executive Function?
+Resolved question:
+How many of the referenced tests are in the Executive Function domain?
+Scope: ['Abstraction Inhibition and Memory Test', 'Effort Discounting Test', 'Go/No-Go Test', 'Penn Continuous Performance Test', 'Penn Line Orientation Test', 'Penn Matrix Analysis Test', 'Penn N-Back Test']
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn Continuous Performance Test', 'Go/No-Go Test', 'Penn N-Back Test']
+Route: structured
+Answer:
+Among the referenced tests, 4 tests are in the Executive Function domain. (Explore_Tests_Content.pdf, p. 1)
+
+--------------------------------------------------------------------------------
+C08 - PASS
+Unresolved reference without history
+
+Turn 1 - PASS
+Runtime: 0.00 seconds
+Question:
+Which of those are Executive Function?
+Resolved question:
+Which of those are Executive Function?
+Scope: []
+Result test names: []
+Route: clarification
+Answer:
+I’m not sure which earlier test or test set you mean. Please name the test or tests you’re referring to.
+
+--------------------------------------------------------------------------------
+C09A - PASS
+Rank within previous result set
+
+Turn 1 - PASS
+Runtime: 3.18 seconds
+Question:
+Which tests take more than 5 minutes?
+Resolved question:
+Which tests take more than 5 minutes?
+Scope: []
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test', 'Effort Discounting Test']
+Route: structured
+Answer:
+The matching tests with listed durations greater than 5 minutes are: Abstraction Inhibition and Memory Test, Penn N-Back Test, and Effort Discounting Test. (Explore_Tests_Content.pdf, pp. 1-2)
+
+Turn 2 - PASS
+Runtime: 6.07 seconds
+Question:
+Which one is shortest?
+Resolved question:
+Which of the referenced tests is shortest?
+Scope: ['Abstraction Inhibition and Memory Test', 'Effort Discounting Test', 'Penn N-Back Test']
+Result test names: ['Effort Discounting Test']
+Route: structured
+Answer:
+Effort Discounting Test is listed as 6 minutes. (Explore_Tests_Content.pdf, p. 2)
+
+--------------------------------------------------------------------------------
+C09B - PASS
+Compare filtered conversational result set
+
+Turn 1 - PASS
+Runtime: 3.03 seconds
+Question:
+Which tests take more than 5 minutes?
+Resolved question:
+Which tests take more than 5 minutes?
+Scope: []
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test', 'Effort Discounting Test']
+Route: structured
+Answer:
+The matching tests with listed durations greater than 5 minutes are: Abstraction Inhibition and Memory Test, Penn N-Back Test, and Effort Discounting Test. (Explore_Tests_Content.pdf, pp. 1-2)
+
+Turn 2 - PASS
+Runtime: 4.34 seconds
+Question:
+Which of those are Executive Function?
+Resolved question:
+Which of the referenced tests are in the Executive Function domain?
+Scope: ['Abstraction Inhibition and Memory Test', 'Effort Discounting Test', 'Penn N-Back Test']
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+Route: structured
+Answer:
+Among the referenced tests, the tests in the Executive Function domain are: Abstraction Inhibition and Memory Test (domain: Executive Function) and Penn N-Back Test (domain: Executive Function). (Explore_Tests_Content.pdf, p. 1)
+
+Turn 3 - PASS
+Runtime: 6.32 seconds
+Question:
+Do those two take the same amount of time?
+Resolved question:
+Do Abstraction Inhibition and Memory Test and Penn N-Back Test take the same amount of time?
+Scope: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+Result test names: ['Abstraction Inhibition and Memory Test', 'Penn N-Back Test']
+Route: structured
+Answer:
+Yes. Abstraction Inhibition and Memory Test and Penn N-Back Test are both listed as 10 minutes. (Explore_Tests_Content.pdf, p. 1)
+
+--------------------------------------------------------------------------------
+C10 - PASS
+Do not equate battery resume with pausing an individual test
+
+Turn 1 - PASS
+Runtime: 20.00 seconds
+Question:
+Can I pause a CNB test?
+Resolved question:
+Can I pause a CNB test?
+Scope: []
+Result test names: []
+Route: rag
+Answer:
+I could not find enough information to answer that
+question in the available PennCNB resources.
+Evidence refinement: initial=insufficient; retry_attempted=True; retries=1; final=insufficient
+
+--------------------------------------------------------------------------------
+C11 - PASS
+Preserve local-laptop condition for data storage
+
+Turn 1 - PASS
+Runtime: 16.35 seconds
+Question:
+When using a local laptop offline, where is the data stored before upload?
+Resolved question:
+When using a local laptop offline, where is the data stored before upload?
+Scope: []
+Result test names: []
+Route: rag
+Answer:
+During offline administration, data are stored locally on the laptop. Once exported for upload, the files are in `/Users/Shared/webcnp/uploads`. ( *Administrator_Manual.pdf*, pp. 4–5, 7–9)
+Evidence refinement: initial=sufficient; retry_attempted=False; retries=0; final=sufficient
+
+--------------------------------------------------------------------------------
+C12 - PASS
+Known missing duration remains answerable in follow-up
+
+Turn 1 - PASS
+Runtime: 3.28 seconds
+Question:
+List tests with no duration listed.
+Resolved question:
+List tests with no duration listed.
+Scope: []
+Result test names: ['Digit-Symbol Substitution Test', 'Psychomotor Vigilance Test', 'Penn Trailmaking Test B', 'Stroop Test', 'Penn List Learning Test', 'Penn Conditional Exclusion Test', 'Penn Reading Assessment', 'Automatic Balloon Analogue Risk Test', 'Penn Trailmaking Test A']
+Route: structured
+Answer:
+The matching tests without a listed duration are: Digit-Symbol Substitution Test, Psychomotor Vigilance Test, Penn Trailmaking Test B, Stroop Test, Penn List Learning Test, Penn Conditional Exclusion Test, Penn Reading Assessment, Automatic Balloon Analogue Risk Test, and Penn Trailmaking Test A. (Explore_Tests_Content.pdf, pp. 1-3)
+
+Turn 2 - PASS
+Runtime: 8.51 seconds
+Question:
+How long does Stroop take?
+Resolved question:
+How long does Stroop take?
+Scope: []
+Result test names: ['Stroop Test']
+Route: structured
+Answer:
+The PennCNB Explore Tests catalog does not list a duration for the Stroop Test. (Explore_Tests_Content.pdf, p. 1)
+
+--------------------------------------------------------------------------------
+C13 - FAIL
+Broad ProctTrack workflow reaches required completion steps
+
+Turn 1 - PASS
+Runtime: 14.58 seconds
+Question:
+What is ProctTrack?
+Resolved question:
+What is ProctTrack?
+Scope: []
+Result test names: []
+Route: rag
+Answer:
+ProctTrack is a tool for tracking proctored PennCNB assessments. It lets assessors track session and task status and document comments, issues, questions, and breaks. It can be accessed from a computer or tablet. (Administrator_Manual.pdf, pp. 20–22)
+Evidence refinement: initial=sufficient; retry_attempted=False; retries=0; final=sufficient
+
+Turn 2 - FAIL
+Runtime: 21.81 seconds
+Question:
+Can you give me more information regarding how to use it?
+Resolved question:
+Can you give me more information regarding how to use ProctTrack?
+Scope: []
+Result test names: []
+Route: rag
+Answer:
+I could not find enough information to answer that
+question in the available PennCNB resources.
+Evidence refinement: initial=insufficient; retry_attempted=True; retries=1; final=insufficient
+
+--------------------------------------------------------------------------------
+C14 - FAIL
+Explicit topic shift overrides an older conversation subject
+
+Turn 1 - PASS
+Runtime: 14.15 seconds
+Question:
+What is ProctTrack?
+Resolved question:
+What is ProctTrack?
+Scope: []
+Result test names: []
+Route: rag
+Answer:
+ProctTrack is a tool for tracking proctored assessments during testing. It is used to record task and session statuses, comments, issues, questions, and breaks. ( *Administrator_Manual.pdf*, pp. 20–21)
+Evidence refinement: initial=sufficient; retry_attempted=False; retries=0; final=sufficient
+
+Turn 2 - FAIL
+Runtime: 22.14 seconds
+Question:
+Can you give me more details about it?
+Resolved question:
+Can you give me more details about ProctTrack?
+Scope: []
+Result test names: []
+Route: rag
+Answer:
+I could not find enough information to answer that
+question in the available PennCNB resources.
+Evidence refinement: initial=insufficient; retry_attempted=True; retries=1; final=insufficient
+
+Turn 3 - PASS
+Runtime: 17.31 seconds
+Question:
+How do I check the history of any assessments that I conducted?
+Resolved question:
+How do I check the history of any assessments that I conducted?
+Scope: []
+Result test names: []
+Route: rag
+Answer:
+In the navigation bar, click **Assessments**, then select the **History** icon. Choose the required **Battery** and **Site**; you can optionally enter a **Subject ID** to narrow the results. Click **Search** to display previously registered sessions and review their status and other session details. ( *Administrator_Manual.pdf*, pp. 23–25)
+Evidence refinement: initial=sufficient; retry_attempted=False; retries=0; final=sufficient
+
+Turn 4 - PASS
+Runtime: 3.18 seconds
+Question:
+Are you still talking of ProctTrack?
+Resolved question:
+Are you still talking of ProctTrack?
+Scope: []
+Result test names: []
+Route: conversation_context
+Answer:
+No. I was describing the **Assessments > History** workflow, not ProctTrack.

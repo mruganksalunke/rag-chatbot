@@ -673,6 +673,130 @@ SCENARIOS = [
             },
         ],
     },
+
+    {
+        "id": "C13",
+        "name": (
+            "Broad ProctTrack workflow reaches "
+            "required completion steps"
+        ),
+        "turns": [
+            {
+                "question": (
+                    "What is ProctTrack?"
+                ),
+                "required": [
+                    ["ProctTrack"],
+                    ["proctored"],
+                    [
+                        "track",
+                        "tracking",
+                    ],
+                ],
+                "expected_route": "rag",
+            },
+            {
+                "question": (
+                    "Can you give me more information "
+                    "regarding how to use it?"
+                ),
+                "required": [
+                    ["ProctTrack"],
+                    [
+                        "Assessments",
+                        "New Assessment",
+                    ],
+                    ["Search"],
+                    [
+                        "Datasetid",
+                        "Dataset ID",
+                    ],
+                    [
+                        "status code",
+                        "Status Code",
+                    ],
+                    ["Edit"],
+                    ["Save"],
+                    [
+                        "overall session",
+                        "session status",
+                        "status and comment",
+                    ],
+                ],
+                "expected_route": "rag",
+                "resolved_contains": [
+                    "ProctTrack",
+                ],
+            },
+        ],
+    },
+
+    {
+        "id": "C14",
+        "name": (
+            "Explicit topic shift overrides an older "
+            "conversation subject"
+        ),
+        "turns": [
+            {
+                "question": (
+                    "What is ProctTrack?"
+                ),
+                "required": [
+                    ["ProctTrack"],
+                    ["proctored"],
+                    [
+                        "track",
+                        "tracking",
+                    ],
+                ],
+                "expected_route": "rag",
+            },
+            {
+                "question": (
+                    "Can you give me more details about it?"
+                ),
+                "required": [
+                    ["ProctTrack"],
+                ],
+                "expected_route": "rag",
+                "resolved_contains": [
+                    "ProctTrack",
+                ],
+            },
+            {
+                "question": (
+                    "How do I check the history of any "
+                    "assessments that I conducted?"
+                ),
+                "required": [
+                    ["Assessments"],
+                    ["History"],
+                    ["Battery"],
+                    ["Site"],
+                    ["Search"],
+                ],
+                "expected_route": "rag",
+            },
+            {
+                "question": (
+                    "Are you still talking of ProctTrack?"
+                ),
+                "required": [
+                    [
+                        "No",
+                        "not",
+                    ],
+                    [
+                        "Assessment History",
+                        "assessment history",
+                        "history",
+                    ],
+                ],
+                "expected_route": "conversation_context",
+            },
+        ],
+    },
 ]
 
 
@@ -831,6 +955,59 @@ def run_scenario(scenario):
     }
 
 
+def evidence_refinement_summary(trace):
+    assessment = trace.get(
+        "evidence_assessment"
+    )
+
+    if not assessment:
+        return None
+
+    initial = assessment.get(
+        "initial",
+        {},
+    )
+    after_continuity = assessment.get(
+        "after_continuity",
+        initial,
+    )
+    final = assessment.get(
+        "final",
+        {},
+    )
+    continuity = assessment.get(
+        "continuity_expansions",
+        [],
+    )
+    retries = assessment.get(
+        "retrieval_retries",
+        [],
+    )
+
+    continuity_new = sum(
+        len(
+            item.get(
+                "new_evidence_ids",
+                [],
+            )
+        )
+        for item in continuity
+    )
+
+    return (
+        "Evidence refinement: "
+        f"initial={initial.get('overall_status')}; "
+        "continuity_attempted="
+        f"{assessment.get('continuity_attempted', False)}; "
+        f"continuity_new={continuity_new}; "
+        "after_continuity="
+        f"{after_continuity.get('overall_status')}; "
+        f"retry_attempted={assessment.get('retry_attempted', False)}; "
+        f"retries={len(retries)}; "
+        f"final={final.get('overall_status')}"
+    )
+
+
 def build_report(
     scenario_results
 ):
@@ -976,6 +1153,21 @@ def build_report(
                 trace[
                     "answer"
                 ],
+            ])
+
+            refinement = (
+                evidence_refinement_summary(
+                    trace
+                )
+            )
+
+            if refinement:
+                lines.extend([
+                    "",
+                    refinement,
+                ])
+
+            lines.extend([
                 "",
                 "Failure reason(s):",
             ])
@@ -1074,8 +1266,20 @@ def build_report(
                 ),
                 "Answer:",
                 trace["answer"],
-                "",
             ])
+
+            refinement = (
+                evidence_refinement_summary(
+                    trace
+                )
+            )
+
+            if refinement:
+                lines.append(
+                    refinement
+                )
+
+            lines.append("")
 
     return "\n".join(lines)
 
