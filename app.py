@@ -143,6 +143,7 @@ def verifier_summary(trace):
 def build_debug_summary(trace, runtime_seconds):
     summary = {
         "route": trace.get("route"),
+        "conversation_intent": trace.get("conversation_intent"),
         "resolved_question": trace.get("resolved_question"),
         "result_test_names": trace.get("result_test_names", []),
         "evidence_items": len(trace.get("evidence", []) or []),
@@ -162,6 +163,13 @@ def render_debug(summary):
         return
 
     st.markdown(f"**Route:** `{summary.get('route')}`")
+
+    if summary.get("conversation_intent"):
+        st.markdown(
+            "**Conversation intent:** "
+            f"`{summary['conversation_intent']}`"
+        )
+
     st.markdown(
         "**Resolved question:** "
         f"{summary.get('resolved_question') or '—'}"
@@ -261,7 +269,7 @@ if prompt:
         st.markdown(prompt)
 
     with st.chat_message("assistant"):
-        with st.spinner("Searching PennCNB resources..."):
+        with st.spinner("Thinking..."):
             started = time.perf_counter()
 
             try:

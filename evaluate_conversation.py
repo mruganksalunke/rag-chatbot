@@ -861,6 +861,107 @@ SCENARIOS = [
             },
         ],
     },
+    {
+        "id": "C16",
+        "name": "Conversation shell handles generic user interaction",
+        "turns": [
+            {
+                "question": "Hi",
+                "required": [
+                    ["PennCNB Knowledge Assistant"],
+                    ["PennCNB"],
+                ],
+                "expected_route": "conversation_shell",
+                "expected_intent": "greeting",
+            },
+            {
+                "question": "Who are you?",
+                "required": [
+                    ["PennCNB Knowledge Assistant"],
+                    ["approved PennCNB"],
+                    ["cite", "cites"],
+                ],
+                "expected_route": "conversation_shell",
+                "expected_intent": "identity",
+            },
+            {
+                "question": "What can you help me with?",
+                "required": [
+                    ["PennCNB"],
+                    ["tests"],
+                    ["ProctTrack"],
+                    ["administration"],
+                ],
+                "expected_route": "conversation_shell",
+                "expected_intent": "capabilities",
+            },
+            {
+                "question": "What can I ask you?",
+                "required": [
+                    ["PennCNB"],
+                    ["tests"],
+                    ["ProctTrack"],
+                ],
+                "expected_route": "conversation_shell",
+                "expected_intent": "capabilities",
+            },
+            {
+                "question": "Thanks",
+                "required": [
+                    ["welcome"],
+                    ["PennCNB"],
+                ],
+                "expected_route": "conversation_shell",
+                "expected_intent": "thanks",
+            },
+            {
+                "question": "Bye",
+                "required": [
+                    ["PennCNB"],
+                    ["Take care"],
+                ],
+                "expected_route": "conversation_shell",
+                "expected_intent": "goodbye",
+            },
+        ],
+    },
+    {
+        "id": "C17",
+        "name": "Conversation shell does not replace the active PennCNB topic",
+        "turns": [
+            {
+                "question": "What is ProctTrack?",
+                "required": [
+                    ["ProctTrack"],
+                    ["proctored"],
+                    ["track", "tracking"],
+                ],
+                "expected_route": "rag",
+            },
+            {
+                "question": "Thanks",
+                "required": [
+                    ["welcome"],
+                    ["PennCNB"],
+                ],
+                "expected_route": "conversation_shell",
+                "expected_intent": "thanks",
+            },
+            {
+                "question": "Can you tell me more about how to use it?",
+                "required": [
+                    ["ProctTrack"],
+                    ["Search"],
+                    ["Datasetid", "Dataset ID"],
+                    ["Edit"],
+                    ["Save"],
+                    ["overall session", "session status", "status and comment"],
+                ],
+                "expected_route": "rag",
+                "resolved_contains": ["ProctTrack"],
+            },
+        ],
+    },
 ]
 
 
@@ -919,6 +1020,26 @@ def evaluate_turn(
             "Route mismatch: "
             f"expected {expected_route}, "
             f"got {trace['route']}."
+        )
+
+    expected_intent = (
+        turn_definition.get(
+            "expected_intent"
+        )
+    )
+
+    if (
+        expected_intent
+        and trace.get(
+            "conversation_intent"
+        )
+        != expected_intent
+    ):
+        failures.append(
+            "Conversation intent mismatch: "
+            f"expected {expected_intent}, "
+            "got "
+            f"{trace.get('conversation_intent')}."
         )
 
     for text in turn_definition.get(

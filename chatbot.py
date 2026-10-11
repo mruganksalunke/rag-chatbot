@@ -49,6 +49,10 @@ from session_state import (
     SessionState,
 )
 
+from conversation_shell import (
+    get_conversation_shell_response,
+)
+
 
 RETRIEVAL_TOP_K = 10
 RERANK_TOP_K = 4
@@ -1819,6 +1823,34 @@ def process_question(
     evaluator can inspect context resolution and routing.
     """
 
+    # Conversation-shell messages are interface conversation, not knowledge
+    # questions. Handle them before context resolution/retrieval and do not add
+    # them to SessionState, so greetings/thanks do not replace the most recent
+    # PennCNB topic used for later follow-up resolution.
+    shell_result = get_conversation_shell_response(
+        question
+    )
+
+    if shell_result is not None:
+        return {
+            "answer": shell_result["answer"],
+            "route": shell_result["route"],
+            "conversation_intent": shell_result["intent"],
+            "resolved_question": question,
+            "scope_test_names": [],
+            "result_test_names": [],
+            "context_resolution": None,
+            "catalog_attempt": None,
+            "planner_plan": None,
+            "planned_result": None,
+            "simple_rag_plan": None,
+            "evidence": [],
+            "evidence_assessment": None,
+            "answer_verification": None,
+            "hybrid_plan": None,
+            "hybrid_result": None,
+        }
+
     resolution = {
         "needs_context": False,
         "can_resolve": True,
@@ -1851,6 +1883,7 @@ def process_question(
         return {
             "answer": CLARIFICATION_TEXT,
             "route": "clarification",
+            "conversation_intent": None,
             "resolved_question": question,
             "scope_test_names": [],
             "result_test_names": [],
@@ -1900,6 +1933,7 @@ def process_question(
         return {
             "answer": answer,
             "route": route,
+            "conversation_intent": None,
             "resolved_question": (
                 resolved_question
             ),
@@ -2175,6 +2209,7 @@ def process_question(
     return {
         "answer": answer,
         "route": route,
+        "conversation_intent": None,
         "resolved_question": (
             resolved_question
         ),
